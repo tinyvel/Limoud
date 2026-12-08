@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d5fa6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cardo&display=swap" rel="stylesheet">
+<title>Limoud</title>
+<link rel="stylesheet" href="css/limoud.css">
+<script data-goatcounter="https://limoud.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
+</head><body>
+</head><body>
+<header><h1>Limoud</h1><div id="sub"></div></header>
+<main id="m"></main>
+<div id="bak"><button onclick="history.back()">← Retour</button></div>
+<div id="pk"><div>
+<label for="pkt">Traité</label><select id="pkt"></select>
+<label for="pkn">Page (numéro)</label><input id="pkn" type="number" min="2" inputmode="numeric">
+<label for="pks">Face</label><select id="pks"><option value="a">a</option><option value="b">b</option></select>
+<div class="row"><button onclick="pickGo()">Aller</button><button onclick="$('#pk').style.display='none'">Annuler</button></div>
+</div></div>
+<div id="bmd"><div>
+<h2>📌 <span id="bmt"></span></h2>
+<button onclick="setBM('d')">📌 Daf Yomi<small>Où j’en suis dans le calendrier (un seul marque-page)</small></button>
+<button onclick="setBM('p')">📌 Étude personnelle<small>Mon point d’arrêt dans ce traité (un par traité)</small></button>
+<button class="del" id="bmdel" onclick="delHere()">🗑 Supprimer le marque-page d’ici</button>
+<button class="del" onclick="closeBM()">Annuler</button>
+</div></div>
+<div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
+<div id="toast"></div>
+<script>const VERSION='0.1 bêta';</script>
+<script src="core/base.js"></script>
+<script src="core/nav.js"></script>
+<script src="core/commentators.js"></script>
+<script src="core/abbr.js"></script>
+<script src="core/laazim.js"></script>
+<script src="core/translate.js"></script>
+<script src="core/voc.js"></script>
+<script src="core/notes.js"></script>
+<script src="core/storage.js"></script>
+<script src="core/settings.js"></script>
+<script src="core/update.js"></script>
+<script src="piliers/talmud.js"></script>
+<script src="boot.js"></script>
+</body></html>
