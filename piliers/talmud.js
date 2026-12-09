@@ -152,12 +152,10 @@ async function drawDaf(){
       html+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(comFr(k))+'</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
         +A.map((x,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:x.he,en:x.en}];return '<div class="blk">'+clean(x.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
     });
-    html+='<div class="nta" id="nta'+n+'"><textarea placeholder="Ma note (enregistrée automatiquement)" oninput="saveNote('+n+',this.value)"></textarea></div>';
     v.innerHTML=html;frag.append(v);
   });
   box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
   applyLaaz(CUR.t,CUR.n,CUR.s);
-  he.forEach((h,i)=>{const n=i+1;if(s['n:'+ref+':'+n]){const ta=$('#nta'+n+' textarea');ta.value=s['n:'+ref+':'+n]}});
   const lic=[d.versionTitle?'Anglais : '+d.versionTitle+(d.license?' ('+d.license+')':''):'',d.heVersionTitle?'Texte : '+d.heVersionTitle+(d.heLicense?' ('+d.heLicense+')':''):''].filter(Boolean).join(' · ');
   const nf=SEL.filter(k=>!HID[k]&&!Object.keys(C[k]||{}).length).map(comFr);
   $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc(lic)+'<br>Le texte est reproduit tel quel, sans suppression de signes.'+(nf.length?'<br>Rien trouvé sur cette page pour : '+nf.join(', ')+'.':'');

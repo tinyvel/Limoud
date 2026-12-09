@@ -8,4 +8,3 @@ Appli d'étude (PWA) : socle commun + piliers (Talmud pour l'instant).
 - `boot.js` : démarrage
 - `laazim/` : un .json par traité
 - `objectifs.txt`, `atouts.txt`, `commentateurs-talmud.txt` : textes modifiables sans toucher au code
-- ligne de texte
