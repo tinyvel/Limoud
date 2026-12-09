@@ -34,7 +34,7 @@ const TCOM={
 const TIMP=['Onkelos','Rashi'];
 const TFRN={Onkelos:'Targoum Onkelos',Rashi:'Rachi','Or HaChaim':'Or HaChaïm','Ramban':'Ramban','Ibn Ezra':'Ibn Ezra','Sforno':'Sforno','Kli Yakar':'Kli Yakar','Rashbam':'Rachbam','Chizkuni':'Hizkouni','Baal HaTurim':'Baal HaTourim','Torah Temimah':'Torah Temimah','Rav Hirsch':'Rav Hirsch','Siftei Chakhamim':'Siftei Hakhamim','Gur Aryeh':'Gour Aryé','Mizrachi':'Mizra’hi','Maskil LeDavid':'Maskil LeDavid','Levush HaOrah':'Levouch HaOrah'};
 const TCAT=Object.keys(TCOM).map(k=>k+' | '+TFRN[k]).join('\n');
-const TXT_SRC_T='<h3>Les textes</h3><p><b>Torah</b> (hébreu), <b>Targoum Onkelos</b>, <b>Rachi</b> et les commentateurs proposés par <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a> (sefaria.org), selon les licences indiquées au bas de chaque page.</p><h3>Découpage et calendrier</h3><p>Parachiot et division en sept blocs (un par jour) : données de Sefaria ; calendrier de la diaspora ou d’Israël au choix dans les réglages.</p><h3>Traductions</h3><p>Anglais de Sefaria quand il existe ; français généré automatiquement à partir de l’anglais ou de l’hébreu, toujours signalé « à vérifier ».</p>';
+const TXT_SRC_T='<h3>Les textes</h3><p><b>Torah</b> (hébreu), <b>Targoum Onkelos</b>, <b>Rachi</b> et les commentateurs proposés par <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a> (sefaria.org), selon les licences indiquées au bas de chaque page.</p><h3>Découpage et calendrier</h3><p>Parachiot et division en sept blocs (un par jour) : données de Sefaria ; calendrier de la diaspora ou d’Israël au choix dans les réglages.</p><h3>La’azim de Rachi</h3><p>Moshe Catane, <i>Otzar La’azei Rashi</i> (Jérusalem, 1988), via Sefaria ; traductions françaises établies à partir des gloses hébraïques de Catane : à vérifier.</p><h3>Traductions</h3><p>Anglais de Sefaria quand il existe ; français généré automatiquement à partir de l’anglais ou de l’hébreu, toujours signalé « à vérifier ».</p>';
 const TXT_AVT_T='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg).</p><p><b>Traductions automatiques</b> : elles peuvent comporter des erreurs ; elles sont signalées « à vérifier ».</p><p><b>Étude</b> : l’étude ne remplace pas un maître ni le texte lui-même.</p>';
 const OBJ_DEF_T='- Faciliter l’étude du Houmach et de ses principaux commentaires\n- Chnayim mikra ve’ehad targoum : le bloc du jour de la paracha de la semaine\n- Enregistrer questions et réflexions personnelles qu’inspire l’étude\n- Copier versets et commentaires pour toute citation éventuelle\n- Rendre accessibles les textes par des traductions disponibles ou automatiques';
 const ATO_DEF_T='- Rachi et le Targoum Onkelos toujours à portée, masquables d’un appui\n- Jusqu’à 3 commentateurs au choix, parmi ceux de la Torah\n- Développer aussi fidèlement que possible les abréviations (rachey tevot)\n- Saisir toute question ou réflexion sur un verset, au fil de l’étude\n- Exporter tout ou partie de ses notes';
@@ -51,6 +51,20 @@ PILS.torah={
   settings:()=>tSettings()
 };
 /* ---------- État ---------- */
+let LZTP=null;
+const laazT=()=>LZTP||(LZTP=fetch('laazim/Torah.json').then(r=>r.ok?r.json():{v:{}}).catch(()=>({v:{}})));
+/* La'azim de Rachi : les mots en vieux français deviennent cliquables (même moteur que pour le Talmud) */
+async function tLaaz(box,tok){
+  try{
+    if(getHid().Rashi)return;
+    const D=await laazT();if(tok!=TTOK)return;
+    box.querySelectorAll('.v').forEach(card=>{
+      const E=(D.v||{})[card.dataset.id];if(!E||!E.length)return;
+      const blocks=[...card.querySelectorAll('.cmt[data-k="Rashi"] > .blk')];if(!blocks.length)return;
+      lzMatch(E.map(e=>({l:e.l||'',h:e.h||'',o:e.o,m:e.f,n:e.n,nf:1})),blocks);
+    });
+  }catch(err){}
+}
 let TS={book:'',ref:'',en:'',he:'',al:[],day:0,mode:'et',ids:[],jump:'',jumpC:''},TTOK=0,TBMN='',TWEEK=null,TWEEKP=null,TWEEKERR='',TWEEKK='',TODAY=new Date().getDay();
 const TXC={};
 const tIsr=()=>{const v=localStorage.getItem(KPO('israel'));if(v==='1')return true;if(v==='0')return false;try{return /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){return false}};
@@ -227,6 +241,7 @@ function tBar(){
    +'<div class="br" id="days">'+JOURS.map((x,i)=>'<button class="cm'+(i==TS.day?' on':'')+(wk&&i==TODAY?' today':'')+'" onclick="tDay('+i+')">'+x.slice(0,3)+'.<br>'+(i+1)+'</button>').join('')+'</div>'
    +'<div class="br" id="trow"><button onclick="go(showTBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)" aria-label="Mes notes">📝</button><button onclick="go(showInfos)" aria-label="Infos">ℹ️</button>'
    +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button>'
+   +'<button class="zb" onclick="zoomToggle()" aria-label="Taille du texte"><img src="img/zoom.png" width="26" height="26" alt=""></button>'
    +'<button id="cmb" class="'+(cm?'on':'')+'" onclick="tCM()">Chnayim mikra</button></div>'
    +'<div class="br" id="cmrow">'+names.map(k=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="tToggle(\''+esc(k)+'\')">'+esc(TFRN[k]||k)+'</button>').join('')+(cm?'':'<button class="cm ot" onclick="go(showComs)">Autre…</button>')
    +(cm&&dk>=0&&dk!=TS.day?'<button class="cm" onclick="tResume()">📌 '+JOURS[dk].slice(0,3)+'. '+esc(d.ref.replace(/^.+ /,''))+'</button>':'')+'</div>';
@@ -299,6 +314,7 @@ async function tDraw(){
   }catch(e){box.innerHTML='<div id="msg">Texte indisponible (connexion ?).<br><button class="spi" onclick="tDraw()">Réessayer</button></div>';return}
   if(tok!=TTOK)return;
   box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
+  tLaaz(box,tok);
   $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc([lic,hlic].filter(Boolean).join(' · '))+'<br>Le texte est reproduit tel quel, sans suppression de signes.';
   let j0=TS.jump;const jc=TS.jumpC;TS.jump='';TS.jumpC='';
   if(!j0&&cm){const d=BM.find(x=>x.k=='d');if(d&&tRefHas(ref,d.ref))j0=d.ref}

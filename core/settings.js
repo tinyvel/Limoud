@@ -1,7 +1,16 @@
 /* ---------- Zoom ---------- */
 let ZB=1;try{ZB=parseFloat(localStorage.getItem(K('zoom')))||1}catch(e){}
 function setZ(z){document.documentElement.style.setProperty('--z',z)}setZ(ZB);
-function zset(v,save){v=+v;setZ(v/100);$('#zv2').textContent=v+' %';if(save){ZB=v/100;try{localStorage.setItem(K('zoom'),ZB)}catch(e){}toast('Taille du texte enregistrée : '+v+' %')}}
+function zset(v,save){
+  v=+v;setZ(v/100);
+  ['#zv2','#zv3'].forEach(i=>{const e=$(i);if(e)e.textContent=v+' %'});
+  ['#zs2','#zs3'].forEach(i=>{const e=$(i);if(e&&+e.value!=v)e.value=v});
+  if(save){ZB=v/100;try{localStorage.setItem(K('zoom'),ZB)}catch(e){}if(save===1||save===true)toast('Taille du texte enregistrée : '+v+' %')}
+}
+/* Fenêtre de zoom de la barre (pictogramme lunette) : le réglage est mémorisé tout de suite */
+function zoomToggle(){const z=$('#zm');if(!z)return;if(z.style.display=='block'){z.style.display='none';return}zset(Math.round(ZB*100),0);z.style.display='block'}
+function zoomClose(){const z=$('#zm');if(z)z.style.display='none'}
+function zoomStep(d){const v=Math.max(70,Math.min(220,Math.round(ZB*100)+d));zset(v,2)}
 /* ---------- Statistiques anonymes (GoatCounter) ---------- */
 let GCL='';
 function gc(p){

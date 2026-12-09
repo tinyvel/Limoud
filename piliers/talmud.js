@@ -65,6 +65,7 @@ function bar(){
   const sel=getSel(),hid=getHid();
   return '<div class="br"><button class="nv" onclick="step(-1)" aria-label="Page précédente">◀</button><button id="ref" onclick="openPick()">'+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+' ▾</button><button class="nv" onclick="step(1)" aria-label="Page suivante">▶</button>'
    +'<button onclick="goDY()">Daf Yomi</button><button onclick="go(showBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
+   +'<button class=\"zb\" onclick=\"zoomToggle()\" aria-label=\"Taille du texte\"><img src=\"img/zoom.png\" width=\"26\" height=\"26\" alt=\"\"></button>'
    +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button></div>'
    +'<div class="br" id="cmrow">'+sel.map((k,i)=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="toggleCom('+i+')">'+esc(comFr(k))+'</button>').join('')+'<button class="cm ot" onclick="go(showComs)">Autre…</button></div>';
 }
