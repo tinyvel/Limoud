@@ -3,6 +3,8 @@ const API='https://www.sefaria.org/api/';
 /* Clés de stockage : K = communes à tous les piliers ; KP = propres au pilier actif (PIL, défini dans piliers/*.js) */
 const K=x=>'limoud-'+x,KP=x=>'limoud-'+PIL.id+'-'+x;
 const KEY=K('data');
+/* Piliers d'étude (Talmud, Torah…) : chacun s'enregistre dans PILS ; PIL = pilier actif */
+const PILS={};let PIL=null;
 /* Reprise unique des données de l'ancienne appli Talmud (même domaine) */
 (function(){try{
   if(localStorage.getItem('limoud-migre'))return;

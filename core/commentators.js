@@ -12,7 +12,7 @@ function getSel(){
 }
 const getHid=()=>jget(KP('hid'),{});
 const getSeen=()=>jget(KP('seen'),PIL.seed);
-function toggleCom(i){const k=getSel()[i],h=getHid();if(!k)return;if(h[k])delete h[k];else h[k]=1;jset(KP('hid'),h);drawDaf()}
+function toggleCom(i){const k=getSel()[i],h=getHid();if(!k)return;if(h[k])delete h[k];else h[k]=1;jset(KP('hid'),h);PIL.redraw()}
 const plainS=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`-]/g,'').toLowerCase();
 function comAll(){return [...new Set(CATK.concat(getSeen(),getSel()))]}
 async function showComs(){

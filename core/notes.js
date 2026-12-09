@@ -77,7 +77,7 @@ function openNote(key){
   if(NW&&NW.key!=key)closeNote(true);
   const w=noteWin(),raw=store()[key]||'';
   NW={key,init:raw};
-  $('#nwt').textContent='✒️ '+PIL.refFr(key.slice(2));
+  $('#nwt').textContent='✒️ '+anyRefFr(key.slice(2));
   $('#nwe').innerHTML=noteHtml(raw);
   w.style.display='block';
   const e=$('#nwe');e.focus();
@@ -99,7 +99,7 @@ function allNotes(){
   Object.keys(s).forEach(k=>{
     if(k.slice(0,2)!='n:'||typeof s[k]!='string')return;
     const txt=noteText(s[k]);if(!txt.trim())return;
-    const id=k.slice(2),o=PIL.noteOrder(id);
+    const id=k.slice(2),o=anyOrder(id);
     out.push({key:k,id,t:ts[k]||0,b:o.b,p:o.p,v:o.v,txt,raw:s[k]});
   });
   return out.sort((a,b)=>a.b-b.b||a.p-b.p||a.v-b.v);
@@ -110,7 +110,7 @@ function showNotes(){
   const L=allNotes();
   let h='<div class="nth" style="margin-top:10px"><small>Classées dans l’ordre de l’étude. Touchez « Modifier » pour rouvrir une note ; les modifications sont enregistrées automatiquement. Cochez des notes pour n’exporter que celles-là.</small></div>';
   if(!L.length)h+='<div id="msg">Aucune note pour le moment.<br>Touchez ✒️ sur un paragraphe pour en écrire une.</div>';
-  L.forEach(n=>{h+='<div class="nt" data-key="'+esc(n.key)+'"><div class="nth"><label><input type="checkbox" class="nsel"> <b>'+esc(PIL.refFr(n.id))+'</b></label><small>'+(n.t?fmtDate(n.t):'')+'</small></div><div class="nbody" dir="auto">'+noteHtml(n.raw)+'</div><div class="row"><button onclick="editNote(this)">Modifier</button><button onclick="delNote(this)">Supprimer</button></div></div>'});
+  L.forEach(n=>{h+='<div class="nt" data-key="'+esc(n.key)+'"><div class="nth"><label><input type="checkbox" class="nsel"> <b>'+esc(anyRefFr(n.id))+'</b></label><small>'+(n.t?fmtDate(n.t):'')+'</small></div><div class="nbody" dir="auto">'+noteHtml(n.raw)+'</div><div class="row"><button onclick="editNote(this)">Modifier</button><button onclick="delNote(this)">Supprimer</button></div></div>'});
   $('#m').innerHTML=h+'<div id="bakx"></div>';
   $('#bak').innerHTML='<button onclick="history.back()">← Retour</button><button onclick="exportNotes()">⬇ Exporter</button>';
 }
@@ -118,7 +118,7 @@ function editNote(b){openNote(b.closest('.nt').dataset.key)}
 function delNote(b){if(!confirm('Supprimer cette note ?'))return;const d=b.closest('.nt'),s=store();delete s[d.dataset.key];if(s.nts)delete s.nts[d.dataset.key];put(s);d.remove();penSync()}
 function notesText(keys){
   const L=allNotes().filter(n=>!keys||keys.includes(n.key));
-  return 'Mes notes personnelles – Limoud\n'+new Date().toLocaleDateString('fr-FR')+'\n\n'+L.map(n=>PIL.refFr(n.id)+(n.t?' ('+fmtDate(n.t)+')':'')+'\n'+n.txt).join('\n\n———\n\n')+'\n';
+  return 'Mes notes personnelles – Limoud\n'+new Date().toLocaleDateString('fr-FR')+'\n\n'+L.map(n=>anyRefFr(n.id)+(n.t?' ('+fmtDate(n.t)+')':'')+'\n'+n.txt).join('\n\n———\n\n')+'\n';
 }
 function exportNotes(){
   const all=allNotes();if(!all.length){toast('Aucune note à exporter');return}

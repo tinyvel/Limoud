@@ -38,12 +38,12 @@ button{font:inherit;color:inherit}
 .bmg small{color:var(--mu)}
 .bmx{flex:0 0 52px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:1.2rem}
 .bme{color:var(--mu);font-size:.9rem;padding:6px 4px}
-#bmd,#abd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
-#bmd>div,#abd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
-#bmd button,#abd button{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:11px 12px;font-size:.95rem}
-#bmd button small,#abd button small{display:block;color:var(--mu);font-size:.78rem}
-#bmd button.del,#abd button.del{border-color:var(--bd);color:var(--tx)}
-#bmd h2,#abd h2{font-size:1rem;margin:0 0 4px;color:var(--ac)}
+#bmd,#tbm,#abd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#bmd>div,#tbm>div,#abd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
+#bmd button,#tbm button,#abd button{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:11px 12px;font-size:.95rem}
+#bmd button small,#tbm button small,#abd button small{display:block;color:var(--mu);font-size:.78rem}
+#bmd button.del,#tbm button.del,#abd button.del{border-color:var(--bd);color:var(--tx)}
+#bmd h2,#tbm h2,#abd h2{font-size:1rem;margin:0 0 4px;color:var(--ac)}
 .vh{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--mu);margin-bottom:6px;direction:ltr}
 .vh span button{border:0;background:none;font-size:1.1rem;padding:4px 7px;filter:grayscale(1);opacity:.45}
 .vh span button.on{filter:none;opacity:1}
@@ -112,3 +112,15 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 #nwf{display:flex;gap:8px;padding:8px;border-top:1px solid var(--bd)}
 #nwf button{flex:1;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:9px 6px;font-size:.9rem}
 .nbody{padding:6px 2px;line-height:1.45}
+
+/* Accueil de Limoud : choix du pilier */
+.pils{display:flex;gap:12px;margin:16px 0 8px}
+.pilb{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);text-align:center}
+.pilb.last{border-color:var(--ac)}
+.pilb img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.pilb b{display:block;font-size:1.05rem;color:var(--ac)}
+.pilb small{display:block;color:var(--mu);font-size:.78rem}
+.cm.today{text-decoration:underline}
+.tsel{display:flex;gap:8px;margin:8px 0}
+.tsel button{flex:1;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px}
+.tsel button.on{background:var(--ac);color:var(--bg)}

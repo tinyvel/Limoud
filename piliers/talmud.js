@@ -36,18 +36,20 @@ const OBJ_DEF='- Faciliter l’étude du Talmud de Babylone, page par page (Daf 
 const TXT_SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), les commentateurs proposés par Sefaria (par exemple <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b>, <b>Steinsaltz</b>) : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Steinsaltz</b> : commentaire du rabbin Adin Even-Israel Steinsaltz, tel que publié par Sefaria dans la « William Davidson Edition » (Koren Publishers, Milta), sous licence Creative Commons CC BY-NC (usage non commercial).</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Abréviations</h3><p>Lexique des ראשי תיבות établi par Claude à partir de l’usage courant des commentateurs : il peut contenir des erreurs ou ignorer un sens. Les abréviations à sens unique sont aussi développées avant l’envoi au traducteur automatique, sans jamais modifier le texte affiché.</p><h3>La’azim de Rachi</h3><p>Mots de vieux français dans Rachi : Moshe Catane, <i>Otzar La’azei Rashi</i>, mis à disposition par ses ayants droit sous licence CC BY-SA, d’après Sefaria. Le repérage dans le texte est automatique et peut se tromper ; la traduction française est automatique, à vérifier.</p><h3>Vocalisation</h3><p>Service <b>Nakdan</b> de Dicta (dicta.org.il), obtenue à la demande pour les textes non vocalisés : les voyelles sont générées automatiquement, à vérifier, et le texte d’origine est rétabli en un appui.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
 const TXT_AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg…).</p><p><b>Précautions d’usage</b> : toute traduction automatique est signalée « à vérifier » et n’est fournie qu’à titre indicatif. L’étude du Talmud ne se fait pas sans maître ni sans les textes eux-mêmes.</p><p><b>Statistiques</b> : l’appli compte de façon anonyme (service GoatCounter, sans cookie) ses ouvertures et les écrans consultés, sans aucune donnée personnelle ni contenu de vos notes. Cette option se désactive dans Paramètres.</p>';
 /* Description du pilier, lue par le socle (core/) */
-const PIL={
-  id:'talmud',name:'Talmud',
+const KPT=x=>'limoud-talmud-'+x;
+PILS.talmud={
+  id:'talmud',name:'Talmud',tag:'Daf Yomi · page au choix',cover:'img/talmud_cover.svg',
   frn:FRN,catDef:CAT_DEF,defSel:['Rashi'],seed:['Rashi','Tosafot','Maharsha','Steinsaltz'],
-  comFile:'commentateurs-talmud.txt',laazimDir:'laazim/',
+  comFile:'commentateurs-talmud.txt',laazimDir:'laazim/',objFile:'objectifs.txt',atoFile:'atouts.txt',
   src:TXT_SRC,avt:TXT_AVT,objDef:OBJ_DEF,atoDef:ATO_DEF,
+  screen:'daf',bar:()=>bar(),redraw:()=>drawDaf(),showEntry:()=>showSplash(),
   refFr:refFr,
   noteKey:n=>'n:'+refOf(CUR)+':'+n,
-  noteOrder:id=>{const m=id.match(/^(.+?) (\d+)([ab]):(\d+)$/);return m?{b:tIdx(m[1]),p:+m[2]*2+(m[3]=='b'?1:0),v:+m[4]}:{b:99,p:0,v:0}}
+  noteOrder:id=>{const m=id.match(/^(.+?) (\d+)([ab]):(\d+)$/);return m?{b:10+tIdx(m[1]),p:+m[2]*2+(m[3]=='b'?1:0),v:+m[4]}:null}
 };
 let CUR={t:'Berakhot',n:2,s:'a'},DY=null;
-function setCur(t,n,s){CUR={t,n:+n,s};try{localStorage.setItem(KP('cur'),JSON.stringify(CUR))}catch(e){}}
-try{const c=JSON.parse(localStorage.getItem(KP('cur'))||'null');if(c&&tIdx(c.t)>=0)CUR=c}catch(e){}
+function setCur(t,n,s){CUR={t,n:+n,s};try{localStorage.setItem(KPT('cur'),JSON.stringify(CUR))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem(KPT('cur'))||'null');if(c&&tIdx(c.t)>=0)CUR=c}catch(e){}
 let BMSEG=0,DC=null;
 const SPLASH='<img src="img/talmud_cover.svg" width="600" height="800" alt="Talmud">';
 function showSplash(){
@@ -82,7 +84,7 @@ function pickGo(){
   $('#pk').style.display='none';setCur(t,n,s);BMSEG=0;drawDaf();
 }
 async function dyomi(){
-  const k=KP('dy-'+new Date().toLocaleDateString('sv'));
+  const k=KPT('dy-'+new Date().toLocaleDateString('sv'));
   try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
   try{
     let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
@@ -133,7 +135,7 @@ async function drawDaf(){
   });
   { /* la liste à cocher s'enrichit des commentateurs que Sefaria propose pour cette page */
     const seen=getSeen(),add=Object.keys(C).filter(k=>!seen.includes(k));
-    if(add.length)jset(KP('seen'),seen.concat(add));
+    if(add.length)jset(KPT('seen'),seen.concat(add));
   }
   const SEL=getSel(),HID=getHid(),s=store(),BM=getBMs(s).filter(b=>b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s);
   TRD={};OPEN={};CN={};

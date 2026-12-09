@@ -1,0 +1,5 @@
+- Une référence à un verset dans un commentaire est cliquable
+- Un « la’az » dans Rachi est cliquable : il est restitué en caractères latins et traduit (dans les cinq livres de la Torah)
+- Développer aussi fidèlement que possible les abréviations (rachey tevot)
+- Saisir toute question ou réflexion sur un verset ou un commentaire, au fil de l’étude
+- Exporter tout ou partie de ses notes
