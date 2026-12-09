@@ -124,3 +124,13 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 .tsel{display:flex;gap:8px;margin:8px 0}
 .tsel button{flex:1;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px}
 .tsel button.on{background:var(--ac);color:var(--bg)}
+
+/* Torah : bandeau en lignes compactes */
+#bar .nv:disabled{opacity:.35}
+#days{flex-wrap:nowrap;gap:4px}
+#days .cm{flex:1 1 0;min-width:0;padding:6px 0;font-size:.72rem;line-height:1.25}
+#trow{flex-wrap:nowrap;gap:4px}
+#trow button{flex:0 0 auto;padding:8px 9px}
+#trow #cmb{flex:1 1 0;min-width:0;font-size:.82rem;color:var(--mu);border-color:var(--bd)}
+#trow #cmb.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.cmt .vb.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}

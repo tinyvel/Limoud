@@ -36,9 +36,10 @@ function putNote(k,html){
 /* Les stylos ✒️ de la page affichée s'allument dès qu'une note existe */
 function penSync(){
   const s=store();
+  document.querySelectorAll('button[data-nk]').forEach(b=>b.classList.toggle('on',!!s[b.dataset.nk]));
   document.querySelectorAll('.v').forEach(v=>{
     const n=+v.id.slice(1),b=v.querySelector('button[aria-label="Ma note"]');
-    if(b&&n)b.className=s[PIL.noteKey(n)]?'on':'';
+    if(b&&n&&!b.dataset.nk)b.className=s[PIL.noteKey(n)]?'on':'';
   });
 }
 /* ---------- Fenêtre flottante ---------- */

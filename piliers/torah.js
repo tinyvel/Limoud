@@ -38,7 +38,7 @@ const TXT_SRC_T='<h3>Les textes</h3><p><b>Torah</b> (hébreu), <b>Targoum Onkelo
 const TXT_AVT_T='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg).</p><p><b>Traductions automatiques</b> : elles peuvent comporter des erreurs ; elles sont signalées « à vérifier ».</p><p><b>Étude</b> : l’étude ne remplace pas un maître ni le texte lui-même.</p>';
 const OBJ_DEF_T='- Faciliter l’étude du Houmach et de ses principaux commentaires\n- Chnayim mikra ve’ehad targoum : le bloc du jour de la paracha de la semaine\n- Enregistrer questions et réflexions personnelles qu’inspire l’étude\n- Copier versets et commentaires pour toute citation éventuelle\n- Rendre accessibles les textes par des traductions disponibles ou automatiques';
 const ATO_DEF_T='- Rachi et le Targoum Onkelos toujours à portée, masquables d’un appui\n- Jusqu’à 3 commentateurs au choix, parmi ceux de la Torah\n- Développer aussi fidèlement que possible les abréviations (rachey tevot)\n- Saisir toute question ou réflexion sur un verset, au fil de l’étude\n- Exporter tout ou partie de ses notes';
-const tLbl=id=>{const m=id.match(/^(.+) (\d+:\d+)$/);return m?(BOOKFR[m[1]]||m[1])+' '+m[2]:id};
+const tLbl=id=>{const m=id.match(/^(.+) (\d+:\d+)(?:\|(.+))?$/);return m?(BOOKFR[m[1]]||m[1])+' '+m[2]+(m[3]?' · '+(TFRN[m[3]]||m[3]):''):id};
 PILS.torah={
   id:'torah',name:'Torah',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
   frn:TFRN,catDef:TCAT,defSel:['Or HaChaim','Ramban','Torah Temimah'],seed:Object.keys(TCOM),
@@ -47,11 +47,11 @@ PILS.torah={
   screen:'torah',bar:()=>tBar(),redraw:()=>tDraw(),showEntry:()=>showTorahEntry(),
   refFr:tLbl,
   noteKey:n=>'n:'+((TS.ids||[])[n]||''),
-  noteOrder:id=>{const m=id.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+):(\d+)$/);return m?{b:BOOKS.indexOf(m[1]),p:+m[2],v:+m[3]}:null},
+  noteOrder:id=>{const m=id.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+):(\d+)(?:\|.+)?$/);return m?{b:BOOKS.indexOf(m[1]),p:+m[2],v:+m[3]}:null},
   settings:()=>tSettings()
 };
 /* ---------- État ---------- */
-let TS={book:'',ref:'',en:'',he:'',al:[],day:0,week:false,ids:[],jump:''},TTOK=0,TBMN='',TWEEK=null,TWEEKP=null,TWEEKERR='',TWEEKK='',TODAY=new Date().getDay();
+let TS={book:'',ref:'',en:'',he:'',al:[],day:0,mode:'et',ids:[],jump:'',jumpC:''},TTOK=0,TBMN='',TWEEK=null,TWEEKP=null,TWEEKERR='',TWEEKK='',TODAY=new Date().getDay();
 const TXC={};
 const tIsr=()=>{const v=localStorage.getItem(KPO('israel'));if(v==='1')return true;if(v==='0')return false;try{return /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){return false}};
 function tSettings(){
@@ -113,8 +113,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tRefresh()
 addEventListener('pageshow',tRefresh);addEventListener('focus',tRefresh);
 (function nm(){const d=new Date();setTimeout(()=>{tRefresh();nm()},new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,3)-d+500)})();
 function tWkSub(){
-  const e=$('#twk');if(!e)return;
-  e.textContent=TWEEK?parFr(TWEEK.item.displayValue.en)+' · '+(TWEEK.item.displayValue.he||''):(TWEEK===false?'Paracha indisponible – vérifiez la connexion':'Chargement…');
+  const e=$('#twk');if(!e||jget(KP('cur'),null))return;
+  e.textContent=TWEEK?'Paracha de la semaine : '+parFr(TWEEK.item.displayValue.en)+' · '+(TWEEK.item.displayValue.he||''):(TWEEK===false?'Paracha indisponible – vérifiez la connexion':'Chargement…');
 }
 function tRefHas(r,id){
   const q=r.match(/^(.+?) (\d+):(\d+)-(?:(\d+):)?(\d+)$/),m=id.match(/^(.+) (\d+):(\d+)$/);
@@ -142,9 +142,15 @@ function ttConv(h){
   return o;
 }
 /* ---------- Accueil du pilier ---------- */
+const tBM=()=>jget(KPO('bms'),[]),tSetBM=a=>jset(KPO('bms'),a);
+function tSave(){jset(KP('cur'),{ref:TS.ref,en:TS.en,he:TS.he,al:TS.al,day:TS.day,mode:TS.mode})}
+function tEntrySub(){
+  const c=jget(KP('cur'),null);
+  return c&&c.ref?'Reprendre : '+parFr(c.en)+' · '+JOURS[c.day]+(c.mode=='cm'?' · Chnayim mikra':''):'Paracha de la semaine';
+}
 function showTorahEntry(){
   scr('Version '+VERSION,'');gc('torah');
-  $('#m').innerHTML='<button class="spl" onclick="go(tOpenWeek)" aria-label="Entrer"><img src="img/torah_cover.webp" width="600" height="796" alt="Torah"></button><div class="spt">Touchez l’image : le bloc du jour</div><div class="spt" id="twk">Chargement…</div>'
+  $('#m').innerHTML='<button class="spl" onclick="go(tOpenLast)" aria-label="Entrer"><img src="img/torah_cover.webp" width="600" height="796" alt="Torah"></button><div class="spt">Touchez l’image pour entrer</div><div class="spt" id="twk">'+esc(tEntrySub())+'</div>'
     +'<button class="spi" onclick="go(tBooks)">📚 Houmach : les cinq livres</button><button class="spi" onclick="go(showTBMs)">📌 Marque-pages</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
   tLoadWeek().then(tWkSub);
 }
@@ -163,40 +169,78 @@ async function tParashot(book){
     $('#m').innerHTML='<div style="margin-top:10px"></div>'+nodes.map((n,i)=>'<button class="spi" onclick="go(tOpenList,\''+book+'\','+i+')">'+esc(parFr(n.en))+(n.he?' <span class="he">'+esc(n.he)+'</span>':'')+'<small>'+esc(tLbl(n.ref.replace(/-.*$/,'')))+'</small></button>').join('');
   }catch(e){$('#m').innerHTML='<div id="msg">Erreur : '+esc(e.message)+'<br>Vérifiez la connexion internet.</div>'}
 }
-async function tOpenList(book,i,day,jump){
+/* ---------- Ouverture : mode « Étude » (toute paracha) ou « Chnayim mikra » (paracha de la semaine) ---------- */
+function tFail(e){scr('Version '+VERSION,'torah');$('#m').innerHTML='<div id="msg">Erreur : '+esc(e&&e.message||'hors connexion')+'<br>Vérifiez la connexion internet.</div>'}
+async function tOpenList(book,i,day,jump,jumpC){
   const n=(await tBookNodes(book))[i];if(!n)return;
   if(n.aliyot.length<7){scr(parFr(n.en),'torah');$('#m').innerHTML='<div id="msg">Découpage en 7 blocs indisponible pour cette parachat.</div>';return}
-  tStart(n.en,n.he,n.ref,n.aliyot,day==null?0:day,false,jump);
+  tStart(n.en,n.he,n.ref,n.aliyot,day==null?0:day,'et',jump,jumpC);
 }
-async function tOpenWeek(){
-  scr('Chnayim mikra','torah');
-  $('#m').innerHTML='<div id="msg">Chargement…</div>';
+async function tOpenCM(day,jump,ref){
+  scr('Chnayim mikra','torah');$('#m').innerHTML='<div id="msg">Chargement…</div>';
   const w=await tLoadWeek();
-  if(!w){$('#m').innerHTML='<div id="msg">Erreur : '+esc(TWEEKERR||'hors connexion')+'<br>Vérifiez la connexion internet.<br><br><button class="spi" onclick="TWEEKP=null;go(tOpenWeek)">Réessayer</button></div>';return}
-  tStart(w.item.displayValue.en,w.item.displayValue.he,w.item.ref,w.aliyot,TODAY,true);
+  if(!w){tFail(new Error(TWEEKERR||'hors connexion'));return}
+  const d=day!=null&&(!ref||ref===w.item.ref)?day:TODAY;
+  tStart(w.item.displayValue.en,w.item.displayValue.he,w.item.ref,w.aliyot,d,'cm',jump);
 }
-function tStart(en,he,ref,al,day,week,jump){
-  TS={book:ref.split(/ \d/)[0],ref,en,he:he||'',al:al.slice(0,7),day,week:!!week,ids:[],jump:jump||''};
-  jset(KP('cur'),{ref,en,he:TS.he,al:TS.al,day,week:TS.week});
+/* Appui sur l'image : le dernier bloc consulté, sinon le bloc du jour de la paracha de la semaine */
+async function tOpenLast(){
+  const c=jget(KP('cur'),null);
+  if(c&&c.ref&&c.al&&c.al.length==7){
+    if(c.mode=='cm')return tOpenCM(c.day,'',c.ref);
+    return tStart(c.en,c.he,c.ref,c.al,c.day,'et');
+  }
+  scr('Version '+VERSION,'torah');$('#m').innerHTML='<div id="msg">Chargement…</div>';
+  const w=await tLoadWeek();
+  if(!w){tFail(new Error(TWEEKERR||'hors connexion'));return}
+  tStart(w.item.displayValue.en,w.item.displayValue.he,w.item.ref,w.aliyot,TODAY,'et');
+}
+/* Bouton « Chnayim mikra » : grisé = Étude ; actif = bloc du jour de la semaine + marque-page unique, Rachi et Targoum seuls */
+async function tCM(){
+  if(TS.mode=='cm'){
+    const p=jget(KP('prev'),null);
+    if(p&&p.ref&&p.al&&p.al.length==7)tStart(p.en,p.he,p.ref,p.al,p.day,'et');
+    else tStart(TS.en,TS.he,TS.ref,TS.al,TS.day,'et');
+    return;
+  }
+  jset(KP('prev'),{ref:TS.ref,en:TS.en,he:TS.he,al:TS.al,day:TS.day});
+  const w=await tLoadWeek();
+  if(!w){toast('Paracha de la semaine indisponible (connexion ?)');return}
+  const d=tBM().find(b=>b.k=='d');
+  tStart(w.item.displayValue.en,w.item.displayValue.he,w.item.ref,w.aliyot,TODAY,'cm',d&&tRefHas(w.aliyot[TODAY],d.ref)?d.ref:'');
+}
+function tShell(){
   scr('Version '+VERSION,'torah');
   $('#m').innerHTML='<div id="bar"></div><div id="dafc"></div><div id="foot"></div>';
-  gc('etude-torah');tDraw();
+}
+/* Retour sur l'écran de lecture (depuis Notes, Infos…) : on réaffiche l'état courant, sans rien réinitialiser */
+function tReturn(){tShell();tDraw()}
+function tStart(en,he,ref,al,day,mode,jump,jumpC){
+  TS={book:ref.split(/ \d/)[0],ref,en,he:he||'',al:al.slice(0,7),day,mode:mode||'et',ids:[],jump:jump||'',jumpC:jumpC||''};
+  tSave();tShell();CURF=tReturn;gc(TS.mode=='cm'?'chnayim-mikra':'etude-torah');tDraw();
 }
 function tBar(){
-  const sel=getSel(),hid=getHid(),d=jget(KPO('bms'),[]).find(b=>b.k=='d'),wk=TS.week;
-  const names=TIMP.concat(sel);
-  return '<div class="br"><button class="nv" onclick="tStep(-1)" aria-label="Bloc précédent">◀</button><button id="ref" onclick="go(tBooks)">'+esc(parFr(TS.en))+' · '+(TS.day+1)+'/7 ▾</button><button class="nv" onclick="tStep(1)" aria-label="Bloc suivant">▶</button>'
-   +'<button onclick="go(showTBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
-   +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button></div>'
+  const cm=TS.mode=='cm',sel=cm?[]:getSel(),hid=getHid(),d=tBM().find(b=>b.k=='d');
+  const wk=TWEEK&&TWEEK.item.ref===TS.ref,names=TIMP.concat(sel);
+  const dk=d?TS.al.findIndex(a=>tRefHas(a,d.ref)):-1;
+  return '<div class="br" id="prow"><button class="nv" onclick="tPar(-1)" aria-label="Paracha précédente"'+(cm?' disabled':'')+'>◀</button><button id="ref" onclick="go(tBooks)">'+esc(parFr(TS.en))+(TS.he?' · '+esc(TS.he):'')+'</button><button class="nv" onclick="tPar(1)" aria-label="Paracha suivante"'+(cm?' disabled':'')+'>▶</button></div>'
    +'<div class="br" id="days">'+JOURS.map((x,i)=>'<button class="cm'+(i==TS.day?' on':'')+(wk&&i==TODAY?' today':'')+'" onclick="tDay('+i+')">'+x.slice(0,3)+'.<br>'+(i+1)+'</button>').join('')+'</div>'
-   +'<div class="br" id="cmrow">'+names.map((k,i)=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="tToggle(\''+esc(k)+'\')">'+esc(TFRN[k]||k)+'</button>').join('')+'<button class="cm ot" onclick="go(showComs)">Autre…</button>'
-   +(d&&TS.al.some(a=>tRefHas(a,d.ref))?'<button class="cm" onclick="tResume()">📌 Reprise '+esc(tLbl(d.ref))+'</button>':'')+'</div>';
+   +'<div class="br" id="trow"><button onclick="go(showTBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)" aria-label="Mes notes">📝</button><button onclick="go(showInfos)" aria-label="Infos">ℹ️</button>'
+   +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button>'
+   +'<button id="cmb" class="'+(cm?'on':'')+'" onclick="tCM()">Chnayim mikra</button></div>'
+   +'<div class="br" id="cmrow">'+names.map(k=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="tToggle(\''+esc(k)+'\')">'+esc(TFRN[k]||k)+'</button>').join('')+(cm?'':'<button class="cm ot" onclick="go(showComs)">Autre…</button>')
+   +(cm&&dk>=0&&dk!=TS.day?'<button class="cm" onclick="tResume()">📌 '+JOURS[dk].slice(0,3)+'. '+esc(d.ref.replace(/^.+ /,''))+'</button>':'')+'</div>';
 }
 function tToggle(k){const h=getHid();if(h[k])delete h[k];else h[k]=1;jset(KP('hid'),h);tDraw()}
-function tDay(i){TS.day=i;TS.jump='';jset(KP('cur'),{ref:TS.ref,en:TS.en,he:TS.he,al:TS.al,day:i,week:TS.week});tDraw()}
-async function tStep(d){
-  const i=TS.day+d;
-  if(i>=0&&i<=6){tDay(i);return}
+function tDay(i){TS.day=i;TS.jump='';TS.jumpC='';tSave();tDraw()}
+function tResume(){
+  const d=tBM().find(b=>b.k=='d');if(!d)return;
+  const k=TS.al.findIndex(a=>tRefHas(a,d.ref));if(k<0)return;
+  TS.day=k;TS.jump=d.ref;tSave();tDraw();
+}
+/* Flèches ◀ ▶ du nom de la paracha : paracha précédente / suivante (mode Étude) */
+async function tPar(d){
+  if(TS.mode=='cm')return;
   try{
     let book=TS.book,nodes=await tBookNodes(book),k=nodes.findIndex(n=>n.ref===TS.ref);
     if(k<0)k=nodes.findIndex(n=>n.aliyot[0]&&TS.ref.startsWith(n.aliyot[0].split('-')[0]));
@@ -205,35 +249,34 @@ async function tStep(d){
     if(!nn){const bi=BOOKS.indexOf(book)+d;if(bi>=0&&bi<BOOKS.length){book=BOOKS[bi];const L=await tBookNodes(book);nn=d>0?L[0]:L[L.length-1]}}
     if(!nn){toast(d>0?'Dernière parachat du Houmach':'Première parachat du Houmach');return}
     if(nn.aliyot.length<7){toast('Découpage en 7 blocs indisponible pour '+parFr(nn.en));return}
-    tStart(nn.en,nn.he,nn.ref,nn.aliyot,d>0?0:6,TWEEK&&TWEEK.item.ref===nn.ref);
+    tStart(nn.en,nn.he,nn.ref,nn.aliyot,0,'et');
   }catch(e){toast('Impossible : '+e.message)}
 }
 /* ---------- Affichage d'un bloc ---------- */
 const tHeb=x=>/[\u05D0-\u05EA]/.test(x),tEn=x=>(x.match(/[A-Za-z]/g)||[]).length>(x.match(/[\u05D0-\u05EA]/g)||[]).length;
 async function tDraw(){
   const tok=++TTOK,box=$('#dafc');if(!box)return;
-  const ref=TS.al[TS.day];if($('#bar'))$('#bar').innerHTML=tBar();
+  const ref=TS.al[TS.day],cm=TS.mode=='cm';if($('#bar'))$('#bar').innerHTML=tBar();
   box.innerHTML='<div id="msg">Chargement du bloc…</div>';
   const mm=ref&&ref.match(/^(.+?) (\d+):(\d+)-(?:(\d+):)?(\d+)$/);
   if(!mm){box.innerHTML='<div id="msg">Bloc introuvable.</div>';return}
   const book=mm[1],c1=+mm[2],v1=+mm[3],c2=mm[4]?+mm[4]:c1,v2=+mm[5];
-  const SEL=getSel(),HID=getHid(),NAMES=TIMP.concat(SEL),s=store();
-  const BM=jget(KPO('bms'),[]);
+  const SEL=cm?[]:getSel(),HID=getHid(),NAMES=TIMP.concat(SEL),s=store(),BM=tBM();
   TRD={};OPEN={};CN={};TS.ids=[];
-  const frag=document.createDocumentFragment();let N=0,lic='',hlic='',nf=[];
+  const frag=document.createDocumentFragment();let N=0,lic='',hlic='';
   try{
     for(let c=c1;c<=c2;c++){
-      const [hr,ta,ra,...cm]=await Promise.all([tget(book+' '+c),tget('Onkelos '+book+' '+c),tget('Rashi on '+book+' '+c),...SEL.map(k=>HID[k]?{he:[],en:[]}:tcom(k,book,c))]);
+      const [hr,ta,ra,...cmx]=await Promise.all([tget(book+' '+c),tget('Onkelos '+book+' '+c),tget('Rashi on '+book+' '+c),...SEL.map(k=>HID[k]?{he:[],en:[]}:tcom(k,book,c))]);
       if(tok!=TTOK)return;
       if(!lic&&hr.v)lic='Anglais : '+hr.v+(hr.lic?' ('+hr.lic+')':'');
       if(!hlic&&hr.hv)hlic='Texte : '+hr.hv+(hr.hlic?' ('+hr.hlic+')':'');
       const he=hr.he,a=c==c1?v1:1,b=c==c2?v2:he.length,src={Onkelos:ta,Rashi:ra};
-      SEL.forEach((k,i)=>src[k]=cm[i]);
+      SEL.forEach((k,i)=>src[k]=cmx[i]);
       for(let v=a;v<=b;v++){
         N++;const n=N,id=book+' '+c+':'+v,nk='n:'+id;TS.ids[n]=id;
-        const bd=BM.some(x=>x.k=='d'&&x.ref==id),bp=BM.some(x=>x.k=='p'&&x.ref==id);
+        const bd=cm&&BM.some(x=>x.k=='d'&&x.ref==id),bp=!cm&&BM.some(x=>x.k=='p'&&x.ref==id&&!x.c);
         const card=document.createElement('div');card.className='v'+(bd?' hl':'')+(bp?' hp':'');card.id='s'+n;card.dataset.id=id;
-        let h='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">'+c+':'+v+'</b>'+(bd?'<span class="bmk d">Reprise</span>':'')+(bp?'<span class="bmk p">Repère</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="tOpenBM('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>';
+        let h='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">'+c+':'+v+'</b>'+(bd?'<span class="bmk d">Chnayim mikra</span>':'')+(bp?'<span class="bmk p">Repère</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="tPin('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" data-nk="'+esc(nk)+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>';
         h+='<div class="blk he">'+clean(he[v-1]||'')+'</div><div class="tr" id="tr-g'+n+'"></div>';
         TRD['g'+n]=[{he:he[v-1]||'',en:[].concat(hr.en[v-1]||[]).flat(9).join(' ')}];
         NAMES.forEach((k,ci)=>{
@@ -244,7 +287,10 @@ async function tDraw(){
           else A=H.map((y,q)=>({he:y||'',en:(()=>{const e=plain(E[q]||'');return tEn(e)?E[q]:''})()})).filter(y=>tHeb(y.he));
           if(!A.length)return;
           CN['c'+ci+'_'+n]=A.length;
-          h+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(TFRN[k]||k)+'</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
+          const ck=nk+'|'+k,pin=!cm&&BM.some(y=>y.k=='p'&&y.ref==id&&y.c==k);
+          h+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(TFRN[k]||k)+'</span>'
+            +(cm?'':'<button class="vb'+(pin?' on':'')+'" onclick="tPin('+n+',\''+esc(k)+'\')" aria-label="Marque-page sur ce commentaire">📌</button>')
+            +'<button class="vb'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
             +A.map((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}];return '<div class="blk">'+clean(y.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
         });
         card.innerHTML=h;frag.append(card);
@@ -254,51 +300,58 @@ async function tDraw(){
   if(tok!=TTOK)return;
   box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
   $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc([lic,hlic].filter(Boolean).join(' · '))+'<br>Le texte est reproduit tel quel, sans suppression de signes.';
-  $('#sub').textContent=(TS.week?'Chnayim mikra · ':'')+JOURS[TS.day]+' — bloc '+(TS.day+1)+'/7 ('+NOMS[TS.day]+') · '+tLbl(ref.replace(/-.*$/,''));
-  const j0=TS.jump;TS.jump='';
-  if(j0){const e=[...box.querySelectorAll('.v')].find(x=>x.dataset.id==j0);if(e){e.scrollIntoView({block:'center'});return}}
+  let j0=TS.jump;const jc=TS.jumpC;TS.jump='';TS.jumpC='';
+  if(!j0&&cm){const d=BM.find(x=>x.k=='d');if(d&&tRefHas(ref,d.ref))j0=d.ref}
+  if(j0){
+    const e=[...box.querySelectorAll('.v')].find(x=>x.dataset.id==j0);
+    if(e){const cx=jc&&[...e.querySelectorAll('.cmt')].find(z=>z.dataset.k==jc);(cx||e).scrollIntoView({block:'center'});return}
+  }
   window.scrollTo(0,0);
 }
-/* ---------- Marque-pages : « d » = reprise de l'étude (un seul), « p » = repères libres ---------- */
-function tOpenBM(n){
-  TBMN=TS.ids[n];$('#tbmt').textContent=tLbl(TBMN);
-  $('#tbmdel').style.display=jget(KPO('bms'),[]).some(b=>b.ref==TBMN)?'block':'none';
-  $('#tbm').style.display='flex';
-}
-function tCloseBM(){$('#tbm').style.display='none'}
-function tbmSet(k){
-  let a=jget(KPO('bms'),[]);
-  const old=k=='d'?a.find(b=>b.k=='d'):null;
-  a=a.filter(b=>b!==old&&!(b.k==k&&b.ref==TBMN));
-  a.push({id:Date.now(),k,ref:TBMN});jset(KPO('bms'),a);tCloseBM();
-  toast(old?'📌 Reprise déplacée (avant : '+tLbl(old.ref)+')':'📌 Marque-page posé');
-  const y=scrollY;tDraw().then(()=>scrollTo(0,y));
-}
-function tbmDel(){
-  jset(KPO('bms'),jget(KPO('bms'),[]).filter(b=>b.ref!=TBMN));tCloseBM();toast('Marque-page supprimé');
+/* ---------- Marque-pages ----------
+   Mode Chnayim mikra : un seul marque-page (« d »), sur un verset précis.
+   Mode Étude : autant de repères (« p ») que l'on veut, sur un verset ou sur un commentaire. */
+function tPin(n,k){
+  const id=TS.ids[n],cm=TS.mode=='cm';let a=tBM();
+  if(cm){
+    const old=a.find(b=>b.k=='d');
+    a=a.filter(b=>b!==old);
+    if(old&&old.ref==id)toast('Marque-page supprimé');
+    else{a.push({id:Date.now(),k:'d',ref:id,day:TS.day,par:TS.en});toast(old?'📌 Marque-page déplacé (avant : '+tLbl(old.ref)+')':'📌 Marque-page posé')}
+  }else{
+    const c=k||'',ex=a.find(b=>b.k=='p'&&b.ref==id&&(b.c||'')==c);
+    if(ex){a=a.filter(b=>b!==ex);toast('Marque-page supprimé')}
+    else{const o={id:Date.now(),k:'p',ref:id,par:TS.en};if(c)o.c=c;a.push(o);toast('📌 Marque-page posé'+(c?' sur '+(TFRN[c]||c):''))}
+  }
+  tSetBM(a);
   const y=scrollY;tDraw().then(()=>scrollTo(0,y));
 }
 function tbmLine(b){
-  return '<div class="bmr"><button class="bmg" onclick="tGoRef(\''+b.ref+'\')"><b>'+esc(tLbl(b.ref))+'</b></button><button class="bmx" onclick="tDelB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
+  const st=store(),nt=st['n:'+b.ref]||(b.c&&st['n:'+b.ref+'|'+b.c]),vs=b.ref.replace(/^.+ /,'');
+  const lab=b.k=='d'?'<b>'+esc(parFr(b.par||''))+'</b>'+(b.day!=null?' · '+JOURS[b.day]:'')+' · '+esc(vs)
+    :'<b>'+esc(parFr(b.par||''))+'</b> · '+esc(vs)+(b.c?' · ['+esc(TFRN[b.c]||b.c)+']':'');
+  return '<div class="bmr"><button class="bmg" onclick="tGoBM('+b.id+')">'+lab+(nt?' <span title="Note">📝</span>':'')+'</button><button class="bmx" onclick="tDelB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
 }
 function showTBMs(){
   scr('Marque-pages','tbms');gc('marques-torah');
-  const a=jget(KPO('bms'),[]),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>PILS.torah.noteOrder(x.ref).b-PILS.torah.noteOrder(y.ref).b||PILS.torah.noteOrder(x.ref).p-PILS.torah.noteOrder(y.ref).p||PILS.torah.noteOrder(x.ref).v-PILS.torah.noteOrder(y.ref).v);
-  $('#m').innerHTML='<div class="bmh">📌 Reprise<small>Où j’en suis dans l’étude (Chnayim mikra)</small></div>'
-   +(d.length?d.map(tbmLine).join(''):'<div class="bme">Aucune. Touchez 📌 sur un verset, puis « Reprise ».</div>')
-   +'<div class="bmh">📌 Repères<small>Mes repères de lecture</small></div>'
-   +(p.length?p.map(tbmLine).join(''):'<div class="bme">Aucun. Touchez 📌 sur un verset, puis « Repère personnel ».</div>');
+  const a=tBM(),d=a.filter(b=>b.k=='d'),o=x=>PILS.torah.noteOrder(x.ref)||{b:99,p:0,v:0};
+  const p=a.filter(b=>b.k=='p').sort((x,y)=>o(x).b-o(y).b||o(x).p-o(y).p||o(x).v-o(y).v);
+  $('#m').innerHTML='<div class="bmh">📌 Chnayim mikra<small>Mon marque-page unique : où j’en suis</small></div>'
+   +(d.length?d.map(tbmLine).join(''):'<div class="bme">Aucun. En mode Chnayim mikra, touchez 📌 sur un verset.</div>')
+   +'<div class="bmh">📌 Étude<small>Mes repères sur des versets ou des commentaires</small></div>'
+   +(p.length?p.map(tbmLine).join(''):'<div class="bme">Aucun. En mode Étude, touchez 📌 sur un verset ou sur un commentaire.</div>');
 }
-async function tGoRef(ref){
-  const L=await tLocate(ref);if(!L){toast('Verset introuvable');return}
-  go(()=>tOpenList(L.book,L.idx,L.day,ref));
+async function tGoBM(id){
+  const b=tBM().find(x=>x.id==id);if(!b)return;
+  const L=await tLocate(b.ref);if(!L){toast('Verset introuvable');return}
+  if(b.k=='d'){
+    await tLoadWeek();
+    const nodes=await tBookNodes(L.book);
+    if(TWEEK&&nodes[L.idx]&&nodes[L.idx].ref===TWEEK.item.ref){go(tOpenCM,L.day,b.ref,TWEEK.item.ref);return}
+  }
+  go(tOpenList,L.book,L.idx,L.day,b.ref,b.c);
 }
 function tDelB(id){
-  const a=jget(KPO('bms'),[]),b=a.find(x=>x.id==id);if(!b||!confirm('Supprimer le marque-page '+tLbl(b.ref)+' ?'))return;
-  jset(KPO('bms'),a.filter(x=>x.id!=id));showTBMs();
-}
-function tResume(){
-  const d=jget(KPO('bms'),[]).find(b=>b.k=='d');if(!d)return;
-  const k=TS.al.findIndex(a=>tRefHas(a,d.ref));if(k<0)return;
-  TS.day=k;TS.jump=d.ref;tDraw();
+  const a=tBM(),b=a.find(x=>x.id==id);if(!b||!confirm('Supprimer le marque-page '+tLbl(b.ref)+(b.c?' ['+(TFRN[b.c]||b.c)+']':'')+' ?'))return;
+  tSetBM(a.filter(x=>x.id!=id));showTBMs();
 }
