@@ -40,7 +40,7 @@ const OBJ_DEF_T='- Faciliter l’étude du Houmach et de ses principaux commenta
 const ATO_DEF_T='- Rachi et le Targoum Onkelos toujours à portée, masquables d’un appui\n- Jusqu’à 3 commentateurs au choix, parmi ceux de la Torah\n- Développer aussi fidèlement que possible les abréviations (rachey tevot)\n- Saisir toute question ou réflexion sur un verset, au fil de l’étude\n- Exporter tout ou partie de ses notes';
 const tLbl=id=>{const m=id.match(/^(.+) (\d+:\d+)(?:\|(.+))?$/);return m?(BOOKFR[m[1]]||m[1])+' '+m[2]+(m[3]?' · '+(TFRN[m[3]]||m[3]):''):id};
 PILS.torah={
-  id:'torah',name:'Torah',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
+  id:'torah',name:'Torah',title:'TORA',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
   frn:TFRN,catDef:TCAT,defSel:['Or HaChaim','Ramban','Torah Temimah'],seed:Object.keys(TCOM),
   comFile:'commentateurs-torah.txt',objFile:'objectifs-torah.txt',atoFile:'atouts-torah.txt',
   src:TXT_SRC_T,avt:TXT_AVT_T,objDef:OBJ_DEF_T,atoDef:ATO_DEF_T,
@@ -277,7 +277,7 @@ async function tDraw(){
         const bd=cm&&BM.some(x=>x.k=='d'&&x.ref==id),bp=!cm&&BM.some(x=>x.k=='p'&&x.ref==id&&!x.c);
         const card=document.createElement('div');card.className='v'+(bd?' hl':'')+(bp?' hp':'');card.id='s'+n;card.dataset.id=id;
         let h='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">'+c+':'+v+'</b>'+(bd?'<span class="bmk d">Chnayim mikra</span>':'')+(bp?'<span class="bmk p">Repère</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="tPin('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" data-nk="'+esc(nk)+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>';
-        h+='<div class="blk he">'+clean(he[v-1]||'')+'</div><div class="tr" id="tr-g'+n+'"></div>';
+        h+='<div class="blk he">'+clean(he[v-1]||'')+'</div>'+(cm?'<div class="blk he dbl">'+clean(he[v-1]||'')+'</div>':'')+'<div class="tr" id="tr-g'+n+'"></div>';
         TRD['g'+n]=[{he:he[v-1]||'',en:[].concat(hr.en[v-1]||[]).flat(9).join(' ')}];
         NAMES.forEach((k,ci)=>{
           if(HID[k])return;const x=src[k]||{he:[],en:[]};
@@ -289,8 +289,8 @@ async function tDraw(){
           CN['c'+ci+'_'+n]=A.length;
           const ck=nk+'|'+k,pin=!cm&&BM.some(y=>y.k=='p'&&y.ref==id&&y.c==k);
           h+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(TFRN[k]||k)+'</span>'
-            +(cm?'':'<button class="vb'+(pin?' on':'')+'" onclick="tPin('+n+',\''+esc(k)+'\')" aria-label="Marque-page sur ce commentaire">📌</button>')
-            +'<button class="vb'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
+            +(cm?'':'<button class="vb pn'+(pin?' on':'')+'" onclick="tPin('+n+',\''+esc(k)+'\')" aria-label="Marque-page sur ce commentaire">📌</button>')
+            +'<button class="vb pn'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
             +A.map((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}];return '<div class="blk">'+clean(y.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
         });
         card.innerHTML=h;frag.append(card);
@@ -321,25 +321,36 @@ function tPin(n,k){
   }else{
     const c=k||'',ex=a.find(b=>b.k=='p'&&b.ref==id&&(b.c||'')==c);
     if(ex){a=a.filter(b=>b!==ex);toast('Marque-page supprimé')}
-    else{const o={id:Date.now(),k:'p',ref:id,par:TS.en};if(c)o.c=c;a.push(o);toast('📌 Marque-page posé'+(c?' sur '+(TFRN[c]||c):''))}
+    else{const o={id:Date.now(),k:'p',ref:id,par:TS.en,day:TS.day};if(c)o.c=c;a.push(o);toast('📌 Marque-page posé'+(c?' sur '+(TFRN[c]||c):''))}
   }
   tSetBM(a);
   const y=scrollY;tDraw().then(()=>scrollTo(0,y));
 }
+const tFmtDT=ms=>new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function tbmLine(b){
-  const st=store(),nt=st['n:'+b.ref]||(b.c&&st['n:'+b.ref+'|'+b.c]),vs=b.ref.replace(/^.+ /,'');
-  const lab=b.k=='d'?'<b>'+esc(parFr(b.par||''))+'</b>'+(b.day!=null?' · '+JOURS[b.day]:'')+' · '+esc(vs)
-    :'<b>'+esc(parFr(b.par||''))+'</b> · '+esc(vs)+(b.c?' · ['+esc(TFRN[b.c]||b.c)+']':'');
-  return '<div class="bmr"><button class="bmg" onclick="tGoBM('+b.id+')">'+lab+(nt?' <span title="Note">📝</span>':'')+'</button><button class="bmx" onclick="tDelB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
+  const st=store(),pre='n:'+b.ref;
+  const hasN=Object.keys(st).some(k=>(k===pre||k.indexOf(pre+'|')===0)&&typeof st[k]=='string'&&st[k]);
+  const vs=b.ref.replace(/^.+ /,'');
+  return '<div class="bmr"><button class="bmg" onclick="tGoBM('+b.id+')"><b>'+esc(b.par?parFr(b.par):'…')+'</b> · '+esc(vs)+(b.c?' · ['+esc(TFRN[b.c]||b.c)+']':'')+(b.k=='d'?'<span class="bmk d">Chnayim mikra</span>':'')
+    +'<small>'+(b.day!=null?'Bloc '+(b.day+1)+' ('+JOURS[b.day]+')':'Bloc …')+' · posé le '+esc(tFmtDT(b.id))+'</small></button>'
+    +'<span class="bmn'+(hasN?' on':'')+'" title="'+(hasN?'Note rattachée':'Aucune note')+'">📝</span><button class="bmx" onclick="tDelB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
 }
-function showTBMs(){
+function showTBMs(noFix){
   scr('Marque-pages','tbms');gc('marques-torah');
-  const a=tBM(),d=a.filter(b=>b.k=='d'),o=x=>PILS.torah.noteOrder(x.ref)||{b:99,p:0,v:0};
-  const p=a.filter(b=>b.k=='p').sort((x,y)=>o(x).b-o(y).b||o(x).p-o(y).p||o(x).v-o(y).v);
-  $('#m').innerHTML='<div class="bmh">📌 Chnayim mikra<small>Mon marque-page unique : où j’en suis</small></div>'
-   +(d.length?d.map(tbmLine).join(''):'<div class="bme">Aucun. En mode Chnayim mikra, touchez 📌 sur un verset.</div>')
-   +'<div class="bmh">📌 Étude<small>Mes repères sur des versets ou des commentaires</small></div>'
-   +(p.length?p.map(tbmLine).join(''):'<div class="bme">Aucun. En mode Étude, touchez 📌 sur un verset ou sur un commentaire.</div>');
+  const a=tBM(),o=x=>PILS.torah.noteOrder(x.ref)||{b:99,p:0,v:0};
+  const L=a.filter(b=>b.k=='d').concat(a.filter(b=>b.k=='p').sort((x,y)=>o(x).b-o(y).b||o(x).p-o(y).p||o(x).v-o(y).v||String(x.c||'').localeCompare(String(y.c||''))));
+  $('#m').innerHTML='<div class="bmh">📌 Tous mes marque-pages ('+L.length+')<small>Le marque-page Chnayim mikra est unique ; les autres sont des repères d’étude.</small></div>'
+   +(L.length?L.map(tbmLine).join(''):'<div class="bme">Aucun. Touchez 📌 sur un verset ou, en mode Étude, sur un commentaire.</div>');
+  if(!noFix&&a.some(b=>b.day==null||!b.par))tBmFix();
+}
+/* Anciens marque-pages sans paracha ni bloc : on les retrouve et on les complète */
+async function tBmFix(){
+  const a=tBM();let ch=false;
+  for(const b of a){
+    if(b.day!=null&&b.par)continue;
+    try{const L=await tLocate(b.ref);if(L){const n=(await tBookNodes(L.book))[L.idx];b.day=L.day;b.par=n.en;ch=true}}catch(e){}
+  }
+  if(ch){tSetBM(a);if(SCREEN=='tbms')showTBMs(true)}
 }
 async function tGoBM(id){
   const b=tBM().find(x=>x.id==id);if(!b)return;

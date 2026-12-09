@@ -38,7 +38,7 @@ const TXT_AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe
 /* Description du pilier, lue par le socle (core/) */
 const KPT=x=>'limoud-talmud-'+x;
 PILS.talmud={
-  id:'talmud',name:'Talmud',tag:'Daf Yomi · page au choix',cover:'img/talmud_cover.svg',
+  id:'talmud',name:'Talmud',title:'Talmud',tag:'Daf Yomi · page au choix',cover:'img/talmud_cover.svg',
   frn:FRN,catDef:CAT_DEF,defSel:['Rashi'],seed:['Rashi','Tosafot','Maharsha','Steinsaltz'],
   comFile:'commentateurs-talmud.txt',laazimDir:'laazim/',objFile:'objectifs.txt',atoFile:'atouts.txt',
   src:TXT_SRC,avt:TXT_AVT,objDef:OBJ_DEF,atoDef:ATO_DEF,

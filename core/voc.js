@@ -59,5 +59,5 @@ async function vocEls(els,btn){
   }catch(e){toast('Vocalisation indisponible ('+e.message+')')}
   finally{delete btn.dataset.busy}
 }
-function vocP(btn,n){const e=document.querySelector('#s'+n+' > .blk.he');if(e)vocEls([e],btn)}
+function vocP(btn,n){const e=[...document.querySelectorAll('#s'+n+' > .blk.he')];if(e.length)vocEls(e,btn)}
 function vocC(btn){const c=btn.closest('.cmt');if(c)vocEls([...c.querySelectorAll(':scope > .blk')],btn)}
