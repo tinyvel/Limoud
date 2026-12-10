@@ -1,0 +1,76 @@
+# Lexique de la Torah : abréviations hébraïques (ראשי תיבות).
+# Une ligne par abréviation :  abréviation = développement en hébreu
+# Plusieurs sens possibles : les séparer par « / » (l'appli les propose tous, sans en deviner un).
+# Les lignes vides et celles qui commencent par # sont ignorées.
+# Un préfixe ו, ב, ה, ל, כ, מ ou ש collé à l'abréviation est géré tout seul.
+# Ce fichier COMPLÈTE le lexique intégré à l'appli ; si une abréviation figure aux deux endroits, c'est ce fichier qui l'emporte.
+# Dans l'appli, un appui sur une abréviation affiche son développement et sa traduction ; le texte affiché n'est jamais modifié.
+
+# --- Reprises de l'ancienne appli TORA ---
+צ"ע = צריך עיון
+עי"ש = עיין שם
+עיי"ש = עיין שם
+ע"ש = עיין שם
+עי' = עיין
+ע"ע = עיין עוד
+כו' = כולי
+וכו' = וכולי
+כד' = כדומה
+וגו' = וגומר
+ז"ל = זכרונו לברכה
+ע"כ = עד כאן
+עכ"ל = עד כאן לשונו
+א"כ = אם כן
+ה"נ = הכי נמי
+ה"ה = הוא הדין
+א"ת = אם תאמר
+ד"ה = דיבור המתחיל
+ע"ד = על דרך
+ע"י = על ידי
+ע"פ = על פי
+כנ"ל = כנזכר לעיל
+מ"ט = מאי טעמא
+מ"ד = מאן דאמר
+ס"ל = סבירא ליה
+ל"ק = לא קשיא
+ק"ו = קל וחומר
+ג"ש = גזירה שוה
+מנ"ל = מנא לן
+פי' = פירוש
+ש"מ = שמע מינה
+ה"ק = הכי קאמר
+ת"ר = תנו רבנן
+נ"א = נוסח אחר
+לי' = לעשרה
+א' = אחד
+מ"א = מדרש אגדה
+ות"א = ותרגם אונקלוס
+בי' = בעשרה
+
+# --- Abréviations courantes dans Rachi et les commentaires sur la Torah (à vérifier) ---
+עה"ת = על התורה
+עה"פ = על הפסוק
+ע"ה = עליו השלום / עליה השלום
+אחז"ל = אמרו חכמינו זכרונם לברכה
+וז"ל = וזה לשונו
+הנ"ל = הנזכר לעיל
+ח"ו = חס ושלום
+ב"ו = בשר ודם
+בע"ה = בעזרת השם
+עכ"פ = על כל פנים
+אח"כ = אחר כך
+כמ"ש = כמו שכתוב
+י"א = יש אומרים
+י"מ = יש מפרשים
+ר' = רבי
+ת"א = תרגום אונקלוס
+ת"כ = תורת כהנים
+ב"ר = בראשית רבה
+ויק"ר = ויקרא רבה
+שמו"ר = שמות רבה
+במ"ר = במדבר רבה
+דב"ר = דברים רבה
+ראב"ע = רבי אברהם אבן עזרא
+תנ"ך = תורה נביאים כתובים
+מ"ע = מצות עשה
+ל"ת = לא תעשה

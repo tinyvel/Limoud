@@ -42,7 +42,7 @@ const tLbl=id=>{const m=id.match(/^(.+) (\d+:\d+)(?:\|(.+))?$/);return m?(BOOKFR
 PILS.torah={
   id:'torah',name:'Torah',title:'TORA',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
   frn:TFRN,catDef:TCAT,defSel:['Or HaChaim','Ramban','Torah Temimah'],seed:Object.keys(TCOM),
-  comFile:'commentateurs-torah.txt',objFile:'objectifs-torah.txt',atoFile:'atouts-torah.txt',
+  comFile:'commentateurs-torah.txt',lexFile:'lexique-torah.txt',objFile:'objectifs-torah.txt',atoFile:'atouts-torah.txt',
   src:TXT_SRC_T,avt:TXT_AVT_T,objDef:OBJ_DEF_T,atoDef:ATO_DEF_T,
   screen:'torah',bar:()=>tBar(),redraw:()=>tDraw(),showEntry:()=>showTorahEntry(),
   refFr:tLbl,
@@ -312,6 +312,7 @@ async function tDraw(){
       }
     }
   }catch(e){box.innerHTML='<div id="msg">Texte indisponible (connexion ?).<br><button class="spi" onclick="tDraw()">Réessayer</button></div>';return}
+  await LEXRDY;
   if(tok!=TTOK)return;
   box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
   tLaaz(box,tok);

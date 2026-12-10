@@ -7,4 +7,4 @@ Appli d'étude (PWA) : socle commun + piliers (Talmud, Torah).
 - `piliers/talmud.js`, `piliers/torah.js` : tout ce qui est propre à chaque pilier
 - `boot.js` : démarrage
 - `laazim/` : un .json par traité (Talmud)
-- Textes modifiables sans toucher au code : `objectifs*.txt`, `atouts*.txt`, `commentateurs-talmud.txt`, `commentateurs-torah.txt`
+- Textes modifiables sans toucher au code : `objectifs*.txt`, `atouts*.txt`, `commentateurs-talmud.txt`, `commentateurs-torah.txt`, `lexique-torah.txt` (abréviations propres à la Torah : « abréviation = développement », complète ou remplace le lexique intégré)

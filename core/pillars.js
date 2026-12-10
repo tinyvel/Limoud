@@ -2,6 +2,7 @@
 function usePil(id){
   PIL=PILS[id]||PILS.talmud;jset(K('pil'),PIL.id);const me=PIL;
   parseCat(PIL.catDef);
+  lexUse(PIL.lexFile);
   loadTxt(PIL.comFile,PIL.catDef).then(t=>{if(PIL!==me)return;parseCat(t);if(SCREEN==PIL.screen&&$('#bar'))$('#bar').innerHTML=PIL.bar()});
 }
 function enterPil(id){usePil(id);go(PIL.showEntry)}

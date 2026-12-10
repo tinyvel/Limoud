@@ -82,7 +82,26 @@ const LEXTXT=`אע"פ|אף על פי
 ת"י|תרגום יונתן
 א"י|ארץ ישראל
 חו"ל|חוץ לארץ`;
-const LEX={};LEXTXT.split('\n').forEach(l=>{const i=l.indexOf('|');LEX[l.slice(0,i)]=l.slice(i+1).split(' / ')});
+const LEXB={};LEXTXT.split('\n').forEach(l=>{const i=l.indexOf('|');LEXB[l.slice(0,i)]=l.slice(i+1).split(' / ')});
+/* Lexique actif = lexique intégré + lexique propre au pilier (fichier texte modifiable, ex. lexique-torah.txt).
+   Format du fichier : une ligne « abréviation = développement » (plusieurs sens : séparés par « / ») ; lignes vides et lignes commençant par # ignorées.
+   Une entrée du fichier complète le lexique intégré, ou le remplace si l'abréviation y figure déjà. */
+let LEX=Object.assign({},LEXB),LEXRDY=Promise.resolve();
+function lexParse(t){
+  const M={};
+  String(t||'').replace(/\r/g,'').split('\n').forEach(raw=>{
+    const l=raw.trim();if(!l||l[0]=='#')return;
+    const i=l.indexOf('=');if(i<1)return;
+    const k=abNorm(l.slice(0,i).trim()),v=l.slice(i+1).split('/').map(x=>x.trim()).filter(Boolean);
+    if(k&&v.length)M[k]=v;
+  });
+  return M;
+}
+function lexUse(file){
+  const me=LEX={...LEXB};
+  if(!file)return LEXRDY=Promise.resolve();
+  return LEXRDY=loadTxt(file,'').then(t=>{if(LEX===me)LEX=Object.assign({},LEXB,lexParse(t))}).catch(()=>{});
+}
 const ABRE=/[\u05D0-\u05EA\u0591-\u05C7]+(?:["'\u05F4\u05F3\u2019][\u05D0-\u05EA\u0591-\u05C7]*)+/g;
 const abNorm=t=>t.replace(/[\u0591-\u05C7]/g,'').replace(/[\u05F4\u201C\u201D]/g,'"').replace(/[\u05F3\u2019\u2018]/g,"'");
 function abLookup(tok){
