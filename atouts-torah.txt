@@ -1,5 +1,7 @@
-- Une référence à un verset dans un commentaire est cliquable
 - Un « la’az » dans Rachi est cliquable : il est restitué en caractères latins et traduit (dans les cinq livres de la Torah)
 - Développer aussi fidèlement que possible les abréviations (rachey tevot)
 - Saisir toute question ou réflexion sur un verset ou un commentaire, au fil de l’étude
 - Exporter tout ou partie de ses notes
+- « Chnayim mikra » : un appui ouvre le bloc du jour et propose de revenir à votre dernier marque-page (Aller / Supprimer / Annuler)
+- Une référence biblique dans un commentaire, ex. (ירמיהו י"א), est soulignée en vert : un appui ouvre le verset ou le chapitre, avec sa traduction
+- ✏️ Corriger une traduction : votre texte remplace la traduction automatique de ce passage

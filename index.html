@@ -22,21 +22,31 @@
 <label for="pks">Face</label><select id="pks"><option value="a">a</option><option value="b">b</option></select>
 <div class="row"><button onclick="pickGo()">Aller</button><button onclick="$('#pk').style.display='none'">Annuler</button></div>
 </div></div>
-<div id="bmd"><div>
-<h2>📌 <span id="bmt"></span></h2>
-<button onclick="setBM('d')">📌 Daf Yomi<small>Où j’en suis dans le calendrier (un seul marque-page)</small></button>
-<button onclick="setBM('p')">📌 Étude personnelle<small>Mon point d’arrêt dans ce traité (un par traité)</small></button>
-<button class="del" id="bmdel" onclick="delHere()">🗑 Supprimer le marque-page d’ici</button>
-<button class="del" onclick="closeBM()">Annuler</button>
+<div id="bmq"><div>
+<h2>📌 <span id="bmqt"></span></h2>
+<div id="bmqb"></div>
+<button onclick="bmqDo('go')">➜ Aller au marque-page</button>
+<button class="del" onclick="bmqDo('del')">🗑 Supprimer le marque-page</button>
+<button class="del" onclick="bmqDo('no')">Annuler</button>
 </div></div>
+<div id="tcd"><div>
+<h2>✏️ Corriger la traduction</h2>
+<textarea id="tct" dir="auto" spellcheck="true"></textarea>
+<div class="trl">Votre texte remplace la traduction automatique de ce passage ; il est conservé avec vos notes (sauvegarde du dossier choisi).</div>
+<button onclick="corrSave()">Enregistrer</button>
+<button class="del" id="tcrs" onclick="corrReset()">↺ Rétablir la traduction automatique</button>
+<button class="del" onclick="corrClose()">Annuler</button>
+</div></div>
+<div id="wd"><div><h2 id="wdt"></h2><div id="wdb"></div><button class="del" onclick="wdClose()">Fermer</button></div></div>
 <div id="zm"><button onclick="zoomStep(-10)" aria-label="Plus petit">A−</button><input type="range" id="zs3" min="70" max="220" step="5" oninput="zset(this.value,2)" aria-label="Taille du texte"><button onclick="zoomStep(10)" aria-label="Plus grand">A+</button><span id="zv3"></span><button onclick="zset(100,2)">100 %</button><button onclick="zoomClose()" aria-label="Fermer">✕</button></div>
 <div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
 <div id="toast"></div>
-<script>const VERSION='0.7 bêta';</script>
+<script>const VERSION='0.8 bêta';</script>
 <script src="core/base.js"></script>
 <script src="core/nav.js"></script>
 <script src="core/commentators.js"></script>
 <script src="core/abbr.js"></script>
+<script src="core/refs.js"></script>
 <script src="core/laazim.js"></script>
 <script src="core/translate.js"></script>
 <script src="core/voc.js"></script>

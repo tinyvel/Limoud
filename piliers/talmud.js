@@ -24,13 +24,13 @@ Maharam | Maharam`;
 const tIdx=n=>TR.findIndex(x=>x[0]==n);
 const trFr=n=>(TR[tIdx(n)]||[n,n])[1];
 const refOf=c=>c.t+' '+c.n+c.s;
-const refFr=id=>{const m=id.match(/^(.+?) (\d+[ab])(?::(\d+))?$/);return m?trFr(m[1])+' '+m[2]+(m[3]?' · §'+m[3]:''):id};
+const refFr=id=>{const m=id.match(/^(.+?) (\d+[ab])(?::(\d+))?(?:\|(.+))?$/);return m?trFr(m[1])+' '+m[2]+(m[3]?' · §'+m[3]:'')+(m[4]?' · '+(FRN[m[4]]||m[4]):''):id};
 const ATO_DEF=`- Une page à la fois, face à ses commentaires : commentateurs au choix (3 au maximum), dont les noms s’inscrivent dans le bandeau
 - Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité
 - Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue
 - Le gras de Sefaria (mots du texte original, par opposition aux explications) est repris dans la traduction française, de façon approximative
-- Abréviations (ראשי תיבות) soulignées en pointillé : un appui en donne le développement et sa traduction (lexique établi par Claude, à vérifier)
-- 📌 Deux types de marque-pages : Daf Yomi (avec l’indication de votre retard sur le calendrier) et étude personnelle (un point d’arrêt par traité)
+- Abréviations (ראשי תיבות) soulignées en bleu pointillé : un appui en donne le développement et sa traduction (lexique établi par Claude, à vérifier)
+- Le bouton « Daf Yomi » s’allume quand la page du jour est affichée ; un appui ouvre la page du jour et propose de revenir à votre dernier marque-page Daf Yomi (Aller / Supprimer / Annuler)\n- 📌 Marque-pages sur les paragraphes et sur les commentaires : en mode Daf Yomi, le marque-page Daf Yomi (avec l’indication de votre retard) ; sinon un repère d’étude par traité\n- ✒️ Notes aussi sur les commentaires
 - ✒️ Questions et réflexions personnelles, exportables en tout ou partie`;
 const OBJ_DEF='- Faciliter l’étude du Talmud de Babylone, page par page (Daf Yomi ou page au choix)\n- Accès à Rachi, aux Tossafot et au Maharsha, face au texte\n- Enregistrer questions et réflexions personnelles qu’inspire l’étude de ces textes';
 const TXT_SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), les commentateurs proposés par Sefaria (par exemple <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b>, <b>Steinsaltz</b>) : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Steinsaltz</b> : commentaire du rabbin Adin Even-Israel Steinsaltz, tel que publié par Sefaria dans la « William Davidson Edition » (Koren Publishers, Milta), sous licence Creative Commons CC BY-NC (usage non commercial).</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Abréviations</h3><p>Lexique des ראשי תיבות établi par Claude à partir de l’usage courant des commentateurs : il peut contenir des erreurs ou ignorer un sens. Les abréviations à sens unique sont aussi développées avant l’envoi au traducteur automatique, sans jamais modifier le texte affiché.</p><h3>La’azim de Rachi</h3><p>Mots de vieux français dans Rachi : Moshe Catane, <i>Otzar La’azei Rashi</i>, mis à disposition par ses ayants droit sous licence CC BY-SA, d’après Sefaria. Le repérage dans le texte est automatique et peut se tromper ; la traduction française est automatique, à vérifier.</p><h3>Vocalisation</h3><p>Service <b>Nakdan</b> de Dicta (dicta.org.il), obtenue à la demande pour les textes non vocalisés : les voyelles sont générées automatiquement, à vérifier, et le texte d’origine est rétabli en un appui.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
@@ -45,12 +45,12 @@ PILS.talmud={
   screen:'daf',bar:()=>bar(),redraw:()=>drawDaf(),showEntry:()=>showSplash(),
   refFr:refFr,
   noteKey:n=>'n:'+refOf(CUR)+':'+n,
-  noteOrder:id=>{const m=id.match(/^(.+?) (\d+)([ab]):(\d+)$/);return m?{b:10+tIdx(m[1]),p:+m[2]*2+(m[3]=='b'?1:0),v:+m[4]}:null}
+  noteOrder:id=>{const m=id.match(/^(.+?) (\d+)([ab]):(\d+)(?:\|.+)?$/);return m?{b:10+tIdx(m[1]),p:+m[2]*2+(m[3]=='b'?1:0),v:+m[4]}:null}
 };
 let CUR={t:'Berakhot',n:2,s:'a'},DY=null;
 function setCur(t,n,s){CUR={t,n:+n,s};try{localStorage.setItem(KPT('cur'),JSON.stringify(CUR))}catch(e){}}
 try{const c=JSON.parse(localStorage.getItem(KPT('cur'))||'null');if(c&&tIdx(c.t)>=0)CUR=c}catch(e){}
-let BMSEG=0,DC=null;
+let BMSEG=0,DC=null,BMC='',DYMODE=false; /* DYMODE : on étudie « en Daf Yomi » (bouton allumé, ou en rattrapage depuis le marque-page Daf Yomi) */
 const SPLASH='<img src="img/talmud_cover.svg" width="600" height="800" alt="Talmud">';
 function showSplash(){
   scr('Version '+VERSION,'');gc('accueil');
@@ -64,7 +64,7 @@ async function showDaf(){
 function bar(){
   const sel=getSel(),hid=getHid();
   return '<div class="br"><button class="nv" onclick="step(-1)" aria-label="Page précédente">◀</button><button id="ref" onclick="openPick()">'+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+' ▾</button><button class="nv" onclick="step(1)" aria-label="Page suivante">▶</button>'
-   +'<button onclick="goDY()">Daf Yomi</button><button onclick="go(showBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
+   +'<button id="dyb" class="'+dyCls()+'" onclick="goDY()">Daf Yomi</button><button onclick="go(showBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
    +'<button class=\"zb\" onclick=\"zoomToggle()\" aria-label=\"Taille du texte\"><img src=\"img/zoom.png\" width=\"26\" height=\"26\" alt=\"\"></button>'
    +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button></div>'
    +'<div class="br" id="cmrow">'+sel.map((k,i)=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="toggleCom('+i+')">'+esc(comFr(k))+'</button>').join('')+'<button class="cm ot" onclick="go(showComs)">Autre…</button></div>';
@@ -82,7 +82,7 @@ function openPick(){
 function pickGo(){
   const t=$('#pkt').value,n=+$('#pkn').value,s=$('#pks').value,i=n*2+(s=='b'?1:0);
   if(!n||i<4||i>maxIdx(t)){toast('Page inexistante dans ce traité');return}
-  $('#pk').style.display='none';setCur(t,n,s);BMSEG=0;drawDaf();
+  $('#pk').style.display='none';DYMODE=false;setCur(t,n,s);BMSEG=0;BMC='';drawDaf();
 }
 async function dyomi(){
   const k=KPT('dy-'+new Date().toLocaleDateString('sv'));
@@ -98,11 +98,25 @@ async function dyomi(){
   }catch(e){}
   return null;
 }
+/* Le Daf Yomi du jour est mémorisé par dyomi() : on sait donc, sans attendre le réseau, si la page affichée est celle du jour */
+function dyCached(){try{const c=localStorage.getItem(KPT('dy-'+new Date().toLocaleDateString('sv')));return c?JSON.parse(c):null}catch(e){return null}}
+const dyIs=()=>{const r=dyCached();return !!r&&r.t==CUR.t&&r.n==CUR.n};
+const dyCls=()=>dyIs()?'on':(DYMODE?'dm':'');
+function dySync(){dyomi().then(()=>{const b=$('#dyb');if(b)b.className=dyCls()})}
 async function goDY(){
   const r=await dyomi();
   if(!r){toast('Daf Yomi indisponible (connexion ?)');return}
   if(tIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
-  setCur(r.t,r.n,r.s);BMSEG=0;drawDaf();
+  DYMODE=true;setCur(r.t,r.n,r.s);BMSEG=0;BMC='';
+  const d=getBMs().find(b=>b.k=='d'),p=drawDaf();
+  if(d)askDYBM(d,r);
+  await p;
+}
+/* Fenêtre par-dessus la page du jour : revenir au dernier marque-page Daf Yomi ? */
+function askDYBM(d,r){
+  bmqOpen('Dernier marque-page Daf Yomi','<b>'+esc(trFr(d.t))+' '+d.n+d.s+' · §'+d.seg+(d.c?' · ['+esc(comFr(d.c))+']':'')+'</b><br>'+retardTxt(d,r),
+    ()=>{DYMODE=true;setCur(d.t,d.n,d.s);BMSEG=d.seg;BMC=d.c||'';drawDaf()},
+    ()=>{const st=store();st.bms=getBMs(st).filter(x=>x.id!=d.id);put(st);toast('Marque-page supprimé');drawDaf()});
 }
 function comName(l){
   if(l.category!='Commentary')return '';
@@ -114,6 +128,7 @@ function comName(l){
 async function drawDaf(){
   const ref=refOf(CUR);
   if($('#bar'))$('#bar').innerHTML=bar();
+  dySync();
   const box=$('#dafc');if(!box)return;
   box.innerHTML='<div id="msg">Chargement de '+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+'…</div>';
   let d,L=[];
@@ -144,15 +159,19 @@ async function drawDaf(){
   if(!he.length){box.innerHTML='<div id="msg">Aucun texte pour cette page.</div>';return}
   he.forEach((h,i)=>{
     const n=i+1,id=ref+':'+n,nk='n:'+id,v=document.createElement('div');
-    const bd=BM.some(b=>b.k=='d'&&b.seg==n),bp=BM.some(b=>b.k=='p'&&b.seg==n);
+    const bd=BM.some(b=>b.k=='d'&&b.seg==n&&!b.c),bp=BM.some(b=>b.k=='p'&&b.seg==n&&!b.c);
     v.className='v'+(bd?' hl':'')+(bp?' hp':'');v.id='s'+n;
-    let html='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">§'+n+'</b>'+(bd?'<span class="bmk d">Daf Yomi</span>':'')+(bp?'<span class="bmk p">Étude perso</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="openBM('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>';
+    let html='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">§'+n+'</b>'+(bd?'<span class="bmk d">Daf Yomi</span>':'')+(bp?'<span class="bmk p">Étude perso</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="pinSeg('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>';
     html+='<div class="blk he">'+clean(h)+'</div>';
     html+='<div class="tr" id="tr-g'+n+'"></div>';TRD['g'+n]=[{he:h,en:en[i]}];
     SEL.forEach((k,ci)=>{
       if(HID[k])return;const A=(C[k]||{})[n];if(!A)return;
       CN['c'+ci+'_'+n]=A.length;
-      html+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(comFr(k))+'</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
+      const ck=nk+'|'+k,pin=BM.some(b=>b.seg==n&&b.c==k);
+      html+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(comFr(k))+'</span>'
+        +'<button class="vb pn'+(pin?' on':'')+'" onclick="pinSeg('+n+',\''+esc(k)+'\')" aria-label="Marque-page sur ce commentaire">📌</button>'
+        +'<button class="vb pn'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button>'
+        +'<button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
         +A.map((x,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:x.he,en:x.en}];return '<div class="blk">'+clean(x.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
     });
     v.innerHTML=html;frag.append(v);
@@ -163,7 +182,7 @@ async function drawDaf(){
   const nf=SEL.filter(k=>!HID[k]&&!Object.keys(C[k]||{}).length).map(comFr);
   $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc(lic)+'<br>Le texte est reproduit tel quel, sans suppression de signes.'+(nf.length?'<br>Rien trouvé sur cette page pour : '+nf.join(', ')+'.':'');
   gcPage(ref);
-  if(BMSEG){const e=$('#s'+BMSEG);if(e)e.scrollIntoView({block:'center'});BMSEG=0}else window.scrollTo(0,0);
+  if(BMSEG){const e=$('#s'+BMSEG);if(e){const cx=BMC&&[...e.querySelectorAll('.cmt')].find(z=>z.dataset.k==BMC);(cx||e).scrollIntoView({block:'center'})}BMSEG=0;BMC=''}else window.scrollTo(0,0);
 }
 /* ---------- Marque-pages : « d » = Daf Yomi (un seul), « p » = étude personnelle (un par traité) ---------- */
 function getBMs(st){
@@ -171,27 +190,26 @@ function getBMs(st){
   if(st.bm){a=a.concat([{id:Date.now(),k:'p',t:st.bm.t,n:st.bm.n,s:st.bm.s,seg:st.bm.seg||1}]);delete st.bm;st.bms=a;put(st)}
   return a;
 }
-let BMN=0;
-function bmHere(n){return getBMs().filter(b=>b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s&&b.seg==n)}
-function openBM(n){
-  BMN=n;$('#bmt').textContent=trFr(CUR.t)+' '+CUR.n+CUR.s+' · §'+n;
-  $('#bmdel').style.display=bmHere(n).length?'block':'none';
-  $('#bmd').style.display='flex';
-}
-function closeBM(){$('#bmd').style.display='none'}
-function setBM(k){
-  const st=store(),a=getBMs(st),old=a.find(b=>b.k==k&&(k=='d'||b.t==CUR.t));
-  const rest=a.filter(b=>b!==old);
-  rest.push({id:Date.now(),k,t:CUR.t,n:CUR.n,s:CUR.s,seg:BMN});st.bms=rest;put(st);closeBM();
-  toast(old?'📌 Marque-page déplacé (avant : '+trFr(old.t)+' '+old.n+old.s+')':'📌 Marque-page posé');
+/* Plus de fenêtre de choix : en mode Daf Yomi (bouton allumé) le marque-page est le marque-page Daf Yomi (il remplace le précédent) ;
+   sur toute autre page il est enregistré comme repère d'étude, avec ses références (un par traité). Un second appui au même endroit le supprime. */
+function pinSeg(n,k){
+  const st=store(),a=getBMs(st),kind=(dyIs()||DYMODE)?'d':'p',c=k||'';
+  const ex=a.find(b=>b.k==kind&&b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s&&b.seg==n&&(b.c||'')==c);
+  if(ex){st.bms=a.filter(b=>b!==ex);put(st);toast('Marque-page supprimé')}
+  else{
+    const old=a.find(b=>b.k==kind&&(kind=='d'||b.t==CUR.t)),rest=a.filter(b=>b!==old),o={id:Date.now(),k:kind,t:CUR.t,n:CUR.n,s:CUR.s,seg:n};
+    if(c)o.c=c;rest.push(o);st.bms=rest;put(st);
+    toast((old?'📌 Marque-page déplacé (avant : '+trFr(old.t)+' '+old.n+old.s+')':'📌 Marque-page posé')+(kind=='d'?' · Daf Yomi':' · étude'));
+  }
   const y=scrollY;BMSEG=0;drawDaf().then(()=>scrollTo(0,y));
 }
-function delHere(){
-  const st=store(),a=getBMs(st);st.bms=a.filter(b=>!(b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s&&b.seg==BMN));put(st);closeBM();toast('Marque-page supprimé');
-  const y=scrollY;BMSEG=0;drawDaf().then(()=>scrollTo(0,y));
-}
+const dFmt=ms=>new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+/* Ligne de la liste : même présentation que dans le module TORA (traité · page · § · commentateur, date et heure, icône de note) */
 function bmLine(b){
-  return '<div class="bmr"><button class="bmg" onclick="goB('+b.id+')"><b>'+esc(trFr(b.t))+'</b> · page '+b.n+' · '+b.s+' <small>· §'+b.seg+'</small></button><button class="bmx" onclick="delB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
+  const st=store(),pre='n:'+b.t+' '+b.n+b.s+':'+b.seg;
+  const hasN=Object.keys(st).some(k=>(k===pre||k.indexOf(pre+'|')===0)&&typeof st[k]=='string'&&st[k]);
+  return '<div class="bmr"><button class="bmg" onclick="goB('+b.id+')"><b>'+esc(trFr(b.t))+'</b> · '+b.n+b.s+' · §'+b.seg+(b.c?' · ['+esc(comFr(b.c))+']':'')+(b.k=='d'?'<span class="bmk d">Daf Yomi</span>':'')
+    +'<small>posé le '+esc(dFmt(b.id))+'</small></button><span class="bmn'+(hasN?' on':'')+'" title="'+(hasN?'Note rattachée':'Aucune note')+'">📝</span><button class="bmx" onclick="delB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
 }
 /* Cycle du Daf Yomi : traités dans l'ordre du calendrier, [nom Sefaria, nombre de dafim, 1re page] (total contrôlé : 2711 dafim) */
 const CYC=[['Berakhot',63],['Shabbat',156],['Eruvin',104],['Pesachim',120],['Shekalim',21],['Yoma',87],['Sukkah',55],['Beitzah',39],['Rosh Hashanah',34],['Taanit',30],['Megillah',31],['Moed Katan',28],['Chagigah',26],['Yevamot',121],['Ketubot',111],['Nedarim',90],['Nazir',65],['Sotah',48],['Gittin',89],['Kiddushin',81],['Bava Kamma',118],['Bava Metzia',118],['Bava Batra',175],['Sanhedrin',112],['Makkot',23],['Shevuot',48],['Avodah Zarah',75],['Horayot',13],['Zevachim',119],['Menachot',109],['Chullin',141],['Bekhorot',60],['Arakhin',33],['Temurah',33],['Keritot',27],['Meilah',21],['Kinnim',3,23],['Tamid',8,26],['Middot',4,34],['Niddah',72]];
@@ -207,18 +225,17 @@ function retardTxt(bm,r){
 }
 function showBMs(){
   scr('Marque-pages','bms');gc('marques');
-  const a=getBMs(),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>tIdx(x.t)-tIdx(y.t));
-  $('#m').innerHTML='<div class="bmh">📌 Daf Yomi<small>Où j’en suis dans le calendrier, même avec du retard</small></div>'
-   +(d.length?d.map(bmLine).join('')+'<div class="bme" id="dyr"></div>':'<div class="bme">Aucun. En étudiant le Daf Yomi, touchez 📌 sur un paragraphe, puis « Daf Yomi ».</div>')
-   +'<div class="bmh">📌 Étude personnelle<small>Un point d’arrêt par traité</small></div>'
-   +(p.length?p.map(bmLine).join(''):'<div class="bme">Aucun. Touchez 📌 sur un paragraphe, puis « Étude personnelle ».</div>');
+  const a=getBMs(),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>tIdx(x.t)-tIdx(y.t)||x.n-y.n||(x.s>y.s?1:-1)||x.seg-y.seg);
+  $('#m').innerHTML='<div class="bmh">📌 Tous mes marque-pages ('+(d.length+p.length)+')<small>Le marque-page Daf Yomi est unique (où j’en suis dans le calendrier, même avec du retard) ; les autres sont des repères d’étude, un par traité.</small></div>'
+   +(d.length?d.map(bmLine).join('')+'<div class="bme" id="dyr"></div>':'')+p.map(bmLine).join('')
+   +((d.length+p.length)?'':'<div class="bme">Aucun. Touchez 📌 sur un paragraphe ou sur un commentaire.</div>');
   dyRetard();
 }
 function dyRetard(){
   const d=getBMs().find(b=>b.k=='d');if(!d)return;
   dyomi().then(r=>{const el=$('#dyr');if(!el||SCREEN!='bms'||!r)return;el.innerHTML=retardTxt(d,r)});
 }
-function goB(id){const b=getBMs().find(x=>x.id==id);if(!b)return;setCur(b.t,b.n,b.s);BMSEG=b.seg;go(showDaf)}
+function goB(id){const b=getBMs().find(x=>x.id==id);if(!b)return;DYMODE=b.k=='d';setCur(b.t,b.n,b.s);BMSEG=b.seg;BMC=b.c||'';go(showDaf)}
 function delB(id){
   const st=store(),a=getBMs(st),b=a.find(x=>x.id==id);if(!b||!confirm('Supprimer le marque-page '+trFr(b.t)+' '+b.n+b.s+' ?'))return;
   st.bms=a.filter(x=>x.id!=id);put(st);showBMs();

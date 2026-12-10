@@ -71,27 +71,50 @@ function tglc(ci,n){
   const base='c'+ci+'_'+n,cnt=CN[base]||0,open=!!OPEN[base+'_0'];
   for(let q=0;q<cnt;q++){const id=base+'_'+q,p=$('#tr-'+id);if(!p)continue;if(open){delete OPEN[id];p.className='tr';p.innerHTML=''}else{OPEN[id]=1;fillTr(id)}}
 }
+/* ---------- Corrections de traduction : le texte corrigé par l'utilisateur remplace la traduction automatique de ce passage ---------- */
+function corrKey(lg,src){let h=0;for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))|0;return lg+'|'+h+'|'+src.length}
+let CORRI={},CORRC=null;
+function htmlTxt(h){const d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim()}
+function corrOpen(id,ii){
+  const it=CORRI[id+'#'+ii];if(!it)return;CORRC={id,ii,ck:it.ck};
+  $('#tct').value=it.txt;$('#tcrs').style.display=it.cor?'block':'none';$('#tcd').style.display='flex';
+  setTimeout(()=>{try{$('#tct').focus()}catch(e){}},50);
+}
+function corrClose(){$('#tcd').style.display='none';CORRC=null}
+function corrSave(){
+  if(!CORRC)return;const v=$('#tct').value.trim(),s=store();s.corr=s.corr||{};
+  if(v)s.corr[CORRC.ck]=v;else delete s.corr[CORRC.ck];
+  put(s);const id=CORRC.id;corrClose();toast(v?'Correction enregistrée':'Correction supprimée');if(OPEN[id])fillTr(id);
+}
+function corrReset(){
+  if(!CORRC)return;const s=store();if(s.corr)delete s.corr[CORRC.ck];put(s);const id=CORRC.id;corrClose();toast('Traduction automatique rétablie');if(OPEN[id])fillTr(id);
+}
 async function fillTr(id){
   const p=$('#tr-'+id),it=TRD[id];if(!p||!it)return;
-  const lg=LANG,stamp=p.dataset.st=String(Date.now()+Math.random());
+  const lg=LANG,stamp=p.dataset.st=String(Date.now()+Math.random()),CV=store().corr||{};
   p.className='tr on';p.innerHTML='<div class="trl">…</div>';
-  let out='',auto=false,fail=false,hasB=false;
-  for(const x of it){
-    const enT=plain(x.en),heT=plain(x.he);
+  let out='',auto=false,fail=false,hasB=false,cor=false;
+  for(let ii=0;ii<it.length;ii++){
+    const x=it[ii],enT=plain(x.en),heT=plain(x.he),ck=corrKey(lg,enT||heT),cv=CV[ck];
+    const btn='<button class="tre" onclick="corrOpen(\''+id+'\','+ii+')" aria-label="'+(lg=='en'?'Correct the translation':'Corriger la traduction')+'">✏️</button>';
+    if(cv!=null){cor=true;CORRI[id+'#'+ii]={ck,txt:cv,cor:true};out+='<div class="tri cor">'+esc(cv).replace(/\n/g,'<br>')+btn+'</div>';continue}
     try{
-      if(lg=='en'&&enT)out+='<div>'+clean(x.en)+'</div>';
+      let h,t;
+      if(lg=='en'&&enT){h=clean(x.en);t=enT}
       else{
         auto=true;
-        let h;
         if(lg=='en')h=esc(await tr(heT,'iw','en'));
         else if(enT)h=await trBold(x.en);
         else h=esc(await tr(heT,'iw','fr'));
-        if(/<b>/.test(h))hasB=true;
-        out+='<div>'+h+'</div>';
+        if(/<b>/.test(h))hasB=true;t=htmlTxt(h);
       }
+      CORRI[id+'#'+ii]={ck,txt:t,cor:false};
+      out+='<div class="tri">'+h+btn+'</div>';
     }catch(e){fail=true}
   }
   if(p.dataset.st!==stamp||!OPEN[id])return;
-  const lab=auto?(lg=='en'?'Automatic translation – to be checked':'Traduction automatique – à vérifier'+(hasB?' · gras : mots du texte original (repérage approximatif)':'')):'';
-  p.innerHTML=(lab?'<div class="trl">'+lab+'</div>':'')+out+(fail?'<div class="trl">'+(lg=='en'?'Translation unavailable (connection?)':'Traduction indisponible (connexion ?)')+'</div>':'');
+  const L=[];
+  if(auto)L.push(lg=='en'?'Automatic translation – to be checked':'Traduction automatique – à vérifier'+(hasB?' · gras : mots du texte original (repérage approximatif)':''));
+  if(cor)L.push(lg=='en'?'Corrected by you':'Corrigée par vous');
+  p.innerHTML=(L.length?'<div class="trl">'+L.join(' · ')+'</div>':'')+out+(fail?'<div class="trl">'+(lg=='en'?'Translation unavailable (connection?)':'Traduction indisponible (connexion ?)')+'</div>':'');
 }

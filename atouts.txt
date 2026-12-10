@@ -2,8 +2,12 @@
 - Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité
 - Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue
 - Le gras de Sefaria (mots du texte original, par opposition aux explications) est repris dans la traduction française, de façon approximative
-- Abréviations (ראשי תיבות) soulignées en pointillé : un appui en donne le développement et sa traduction (lexique établi par Claude, à vérifier)
-- 📌 Deux types de marque-pages : Daf Yomi (avec l’indication de votre retard sur le calendrier) et étude personnelle (un point d’arrêt par traité)
+- Abréviations (ראשי תיבות) soulignées en bleu pointillé : un appui en donne le développement et sa traduction (lexique établi par Claude, à vérifier)
+- Le bouton « Daf Yomi » s’allume quand la page du jour est affichée ; un appui ouvre la page du jour et propose de revenir à votre dernier marque-page Daf Yomi (Aller / Supprimer / Annuler)
+- 📌 Marque-pages sur les paragraphes et sur les commentaires : en mode Daf Yomi, le marque-page Daf Yomi (avec l’indication de votre retard) ; sinon un repère d’étude par traité
+- ✒️ Notes aussi sur les commentaires
 - ✒️ Questions et réflexions personnelles, exportables en tout ou partie
 - Voyelles à la demande (bouton אָ) sur le texte et sur chaque commentaire, générées automatiquement et à vérifier
 - La’azim de Rachi (mots de vieux français) soulignés en orange : un appui donne le mot, son sens et sa traduction
+- Une référence biblique dans un commentaire, ex. (ירמיהו י"א), est soulignée en vert : un appui ouvre le verset ou le chapitre, avec sa traduction
+- ✏️ Corriger une traduction : votre texte remplace la traduction automatique de ce passage

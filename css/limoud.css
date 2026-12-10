@@ -25,7 +25,9 @@ button{font:inherit;color:inherit}
 .v.hl.hp{box-shadow:0 0 0 3px var(--hl),0 0 0 6px var(--hp)}
 .bmk{font-size:.7rem;padding:1px 7px;border-radius:9px;margin-inline-start:6px;color:var(--tx)}
 .bmk.d{background:var(--hl)}.bmk.p{background:var(--hp)}
-.ab{border-bottom:1px dotted var(--mu);cursor:pointer}
+.ab{border-bottom:2px dotted var(--ac);background:rgba(29,95,166,.12);border-radius:3px;padding:0 1px;cursor:pointer}
+.bref{color:#17703d;border-bottom:2px solid #3aa86a;background:rgba(58,168,106,.10);border-radius:3px;padding:0 1px;cursor:pointer}
+@media(prefers-color-scheme:dark){.ab{background:rgba(109,179,255,.16)}.bref{color:#8fe0ae;background:rgba(143,224,174,.12)}}
 .lz{color:#b3541e;border-bottom:2px solid #e08a4b;cursor:pointer}
 @media(prefers-color-scheme:dark){.lz{color:#ffb27a}}
 .abo{margin:10px 0;padding-top:8px;border-top:1px dashed var(--bd)}
@@ -38,12 +40,12 @@ button{font:inherit;color:inherit}
 .bmg small{color:var(--mu)}
 .bmx{flex:0 0 52px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:1.2rem}
 .bme{color:var(--mu);font-size:.9rem;padding:6px 4px}
-#bmd,#tbm,#abd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
-#bmd>div,#tbm>div,#abd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
-#bmd button,#tbm button,#abd button{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:11px 12px;font-size:.95rem}
-#bmd button small,#tbm button small,#abd button small{display:block;color:var(--mu);font-size:.78rem}
-#bmd button.del,#tbm button.del,#abd button.del{border-color:var(--bd);color:var(--tx)}
-#bmd h2,#tbm h2,#abd h2{font-size:1rem;margin:0 0 4px;color:var(--ac)}
+#bmd,#tbm,#abd,#bmq,#tcd,#wd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#bmd>div,#tbm>div,#abd>div,#bmq>div,#tcd>div,#wd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
+#bmd button,#tbm button,#abd button,#bmq button,#tcd button,#wd>div>button{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:11px 12px;font-size:.95rem}
+#bmd button small,#tbm button small,#abd button small,#bmq button small{display:block;color:var(--mu);font-size:.78rem}
+#bmd button.del,#tbm button.del,#abd button.del,#bmq button.del,#tcd button.del,#wd>div>button.del{border-color:var(--bd);color:var(--tx)}
+#bmd h2,#tbm h2,#abd h2,#bmq h2,#tcd h2,#wd h2{font-size:1rem;margin:0 0 4px;color:var(--ac)}
 .vh{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--mu);margin-bottom:6px;direction:ltr}
 .vh span button{border:0;background:none;font-size:1.1rem;padding:4px 7px;filter:grayscale(1);opacity:.45}
 .vh span button.on{filter:none;opacity:1}
@@ -153,3 +155,27 @@ button.zb img{display:block;width:26px;height:26px}
 #zm input[type=range]{flex:1;min-width:0}
 #zm button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 10px}
 #zm span{min-width:3.2em;text-align:center;font-size:.85rem;color:var(--mu)}
+
+/* v0.8 : fenêtres (marque-page, correction, références / Or HaChaïm), correction de traduction, Daf Yomi en surbrillance */
+#bmq,#tcd,#wd{display:none}
+#bmq>div,#tcd>div{max-width:380px}
+#bmqb{font-size:.9rem;line-height:1.5;margin:4px 0 6px}
+#tct{width:100%;min-height:150px;font:1rem/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:6px}
+#wd>div{max-width:560px;max-height:88vh;display:flex;flex-direction:column}
+#wd h2{font-size:1.05rem}
+#wd h2 .hb{font-size:.95rem;font-weight:400;color:var(--mu);direction:rtl;unicode-bidi:embed;margin-inline-start:6px}
+#wdb{overflow-y:auto;flex:1;min-height:0;font-size:calc(1rem*var(--z));padding-bottom:4px}
+#wdb .rv{border-top:1px dashed var(--bd);padding:8px 0}
+#wdb .rv:first-child{border-top:0}
+#wdb .vn{display:block;font-size:.72rem;color:var(--mu);direction:ltr;text-align:left}
+#wdb .he{font-size:1.35em;line-height:1.6}
+#wdb .cmt .blk{font-size:1.15em}
+.tri{position:relative;padding-inline-end:30px}
+.tri.cor{border-inline-start:3px solid var(--ac);padding-inline-start:8px}
+.tri .tre{position:absolute;top:-2px;inset-inline-end:0;border:0;background:none;font-size:.95rem;padding:2px 4px;filter:grayscale(1);opacity:.5}
+.tri.cor .tre{filter:none;opacity:1}
+.tr .tri+.tri{margin-top:6px}
+#bar button.dm{border:2px solid var(--ac);color:var(--ac)}
+#bar #dyb.on{box-shadow:0 0 0 3px var(--hl);font-weight:700}
+.ohb{display:inline-block;margin:2px 0 0;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:7px 12px;font-size:.9rem}
+#wdb>button.del,#wdb button.del{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:11px 12px;font-size:.95rem}

@@ -32,12 +32,14 @@ const TCOM={
 };
 /* Textes imposés (toujours chargés, masquables depuis le bandeau) */
 const TIMP=['Onkelos','Rashi'];
+/* Commentaires longs : affichés dans une fenêtre (un bouton les ouvre sous le verset) */
+const TWIN=['Or HaChaim'];
 const TFRN={Onkelos:'Targoum Onkelos',Rashi:'Rachi','Or HaChaim':'Or HaChaïm','Ramban':'Ramban','Ibn Ezra':'Ibn Ezra','Sforno':'Sforno','Kli Yakar':'Kli Yakar','Rashbam':'Rachbam','Chizkuni':'Hizkouni','Baal HaTurim':'Baal HaTourim','Torah Temimah':'Torah Temimah','Rav Hirsch':'Rav Hirsch','Siftei Chakhamim':'Siftei Hakhamim','Gur Aryeh':'Gour Aryé','Mizrachi':'Mizra’hi','Maskil LeDavid':'Maskil LeDavid','Levush HaOrah':'Levouch HaOrah'};
 const TCAT=Object.keys(TCOM).map(k=>k+' | '+TFRN[k]).join('\n');
 const TXT_SRC_T='<h3>Les textes</h3><p><b>Torah</b> (hébreu), <b>Targoum Onkelos</b>, <b>Rachi</b> et les commentateurs proposés par <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a> (sefaria.org), selon les licences indiquées au bas de chaque page.</p><h3>Découpage et calendrier</h3><p>Parachiot et division en sept blocs (un par jour) : données de Sefaria ; calendrier de la diaspora ou d’Israël au choix dans les réglages.</p><h3>La’azim de Rachi</h3><p>Moshe Catane, <i>Otzar La’azei Rashi</i> (Jérusalem, 1988), via Sefaria ; traductions françaises établies à partir des gloses hébraïques de Catane : à vérifier.</p><h3>Traductions</h3><p>Anglais de Sefaria quand il existe ; français généré automatiquement à partir de l’anglais ou de l’hébreu, toujours signalé « à vérifier ».</p>';
 const TXT_AVT_T='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg).</p><p><b>Traductions automatiques</b> : elles peuvent comporter des erreurs ; elles sont signalées « à vérifier ».</p><p><b>Étude</b> : l’étude ne remplace pas un maître ni le texte lui-même.</p>';
 const OBJ_DEF_T='- Faciliter l’étude du Houmach et de ses principaux commentaires\n- Chnayim mikra ve’ehad targoum : le bloc du jour de la paracha de la semaine\n- Enregistrer questions et réflexions personnelles qu’inspire l’étude\n- Copier versets et commentaires pour toute citation éventuelle\n- Rendre accessibles les textes par des traductions disponibles ou automatiques';
-const ATO_DEF_T='- Rachi et le Targoum Onkelos toujours à portée, masquables d’un appui\n- Jusqu’à 3 commentateurs au choix, parmi ceux de la Torah\n- Développer aussi fidèlement que possible les abréviations (rachey tevot)\n- Saisir toute question ou réflexion sur un verset, au fil de l’étude\n- Exporter tout ou partie de ses notes';
+const ATO_DEF_T='- Rachi et le Targoum Onkelos toujours à portée, masquables d’un appui ; Or HaChaïm s’ouvre dans une fenêtre\n- Jusqu’à 3 commentateurs au choix, parmi ceux de la Torah\n- Développer aussi fidèlement que possible les abréviations (rachey tevot)\n- Saisir toute question ou réflexion sur un verset, au fil de l’étude\n- Exporter tout ou partie de ses notes';
 const tLbl=id=>{const m=id.match(/^(.+) (\d+:\d+)(?:\|(.+))?$/);return m?(BOOKFR[m[1]]||m[1])+' '+m[2]+(m[3]?' · '+(TFRN[m[3]]||m[3]):''):id};
 PILS.torah={
   id:'torah',name:'Torah',title:'TORA',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
@@ -65,7 +67,7 @@ async function tLaaz(box,tok){
     });
   }catch(err){}
 }
-let TS={book:'',ref:'',en:'',he:'',al:[],day:0,mode:'et',ids:[],jump:'',jumpC:''},TTOK=0,TBMN='',TWEEK=null,TWEEKP=null,TWEEKERR='',TWEEKK='',TODAY=new Date().getDay();
+let TS={book:'',ref:'',en:'',he:'',al:[],day:0,mode:'et',ids:[],jump:'',jumpC:''},TTOK=0,TBMN='',TNOAUTO=false,OHA={},TWEEK=null,TWEEKP=null,TWEEKERR='',TWEEKK='',TODAY=new Date().getDay();
 const TXC={};
 const tIsr=()=>{const v=localStorage.getItem(KPO('israel'));if(v==='1')return true;if(v==='0')return false;try{return /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){return false}};
 function tSettings(){
@@ -221,7 +223,20 @@ async function tCM(){
   const w=await tLoadWeek();
   if(!w){toast('Paracha de la semaine indisponible (connexion ?)');return}
   const d=tBM().find(b=>b.k=='d');
-  tStart(w.item.displayValue.en,w.item.displayValue.he,w.item.ref,w.aliyot,TODAY,'cm',d&&tRefHas(w.aliyot[TODAY],d.ref)?d.ref:'');
+  TNOAUTO=true; /* on arrive au début du bloc du jour ; le retour au marque-page se décide dans la fenêtre */
+  tStart(w.item.displayValue.en,w.item.displayValue.he,w.item.ref,w.aliyot,TODAY,'cm','');
+  if(d)tAskCM(d);
+}
+/* Fenêtre par-dessus le bloc du jour : revenir au dernier marque-page Chnayim mikra ? */
+function tAskCM(d){
+  bmqOpen('Dernier marque-page Chnayim mikra','<b>'+esc(d.par?parFr(d.par):'…')+'</b> · '+esc(tLbl(d.ref))+'<br>'+(d.day!=null?'Bloc '+(d.day+1)+' ('+JOURS[d.day]+') · ':'')+'posé le '+esc(tFmtDT(d.id)),
+    ()=>tGoCM(d),
+    ()=>{tSetBM(tBM().filter(x=>x.id!=d.id));toast('Marque-page supprimé');tDraw()});
+}
+function tGoCM(d){
+  const k=TS.al.findIndex(a=>tRefHas(a,d.ref));
+  if(k>=0){TS.day=k;TS.jump=d.ref;tSave();tDraw();return}
+  tGoBM(d.id);
 }
 function tShell(){
   scr('Version '+VERSION,'torah');
@@ -270,14 +285,14 @@ async function tPar(d){
 /* ---------- Affichage d'un bloc ---------- */
 const tHeb=x=>/[\u05D0-\u05EA]/.test(x),tEn=x=>(x.match(/[A-Za-z]/g)||[]).length>(x.match(/[\u05D0-\u05EA]/g)||[]).length;
 async function tDraw(){
-  const tok=++TTOK,box=$('#dafc');if(!box)return;
+  const tok=++TTOK,box=$('#dafc'),noauto=TNOAUTO;TNOAUTO=false;if(!box)return;
   const ref=TS.al[TS.day],cm=TS.mode=='cm';if($('#bar'))$('#bar').innerHTML=tBar();
   box.innerHTML='<div id="msg">Chargement du bloc…</div>';
   const mm=ref&&ref.match(/^(.+?) (\d+):(\d+)-(?:(\d+):)?(\d+)$/);
   if(!mm){box.innerHTML='<div id="msg">Bloc introuvable.</div>';return}
   const book=mm[1],c1=+mm[2],v1=+mm[3],c2=mm[4]?+mm[4]:c1,v2=+mm[5];
   const SEL=cm?[]:getSel(),HID=getHid(),NAMES=TIMP.concat(SEL),s=store(),BM=tBM();
-  TRD={};OPEN={};CN={};TS.ids=[];
+  TRD={};OPEN={};CN={};OHA={};TS.ids=[];
   const frag=document.createDocumentFragment();let N=0,lic='',hlic='';
   try{
     for(let c=c1;c<=c2;c++){
@@ -303,10 +318,11 @@ async function tDraw(){
           if(!A.length)return;
           CN['c'+ci+'_'+n]=A.length;
           const ck=nk+'|'+k,pin=!cm&&BM.some(y=>y.k=='p'&&y.ref==id&&y.c==k);
-          h+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(TFRN[k]||k)+'</span>'
+          const win=TWIN.includes(k);if(win){OHA['c'+ci+'_'+n]=A;A.forEach((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}]})}
+          h+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="'+(win?'tOH':'tglc')+'('+ci+','+n+')">'+esc(TFRN[k]||k)+'</span>'
             +(cm?'':'<button class="vb pn'+(pin?' on':'')+'" onclick="tPin('+n+',\''+esc(k)+'\')" aria-label="Marque-page sur ce commentaire">📌</button>')
-            +'<button class="vb pn'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
-            +A.map((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}];return '<div class="blk">'+clean(y.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
+            +'<button class="vb pn'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button>'+(win?'':'<button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>')
+            +(win?'<div><button class="ohb" onclick="tOH('+ci+','+n+')">📖 Ouvrir ('+A.length+' remarque'+(A.length>1?'s':'')+')</button></div>':A.map((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}];return '<div class="blk">'+clean(y.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join(''))+'</div>';
         });
         card.innerHTML=h;frag.append(card);
       }
@@ -318,7 +334,7 @@ async function tDraw(){
   tLaaz(box,tok);
   $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc([lic,hlic].filter(Boolean).join(' · '))+'<br>Le texte est reproduit tel quel, sans suppression de signes.';
   let j0=TS.jump;const jc=TS.jumpC;TS.jump='';TS.jumpC='';
-  if(!j0&&cm){const d=BM.find(x=>x.k=='d');if(d&&tRefHas(ref,d.ref))j0=d.ref}
+  if(!j0&&cm&&!noauto){const d=BM.find(x=>x.k=='d');if(d&&tRefHas(ref,d.ref))j0=d.ref}
   if(j0){
     const e=[...box.querySelectorAll('.v')].find(x=>x.dataset.id==j0);
     if(e){const cx=jc&&[...e.querySelectorAll('.cmt')].find(z=>z.dataset.k==jc);(cx||e).scrollIntoView({block:'center'});return}
@@ -382,4 +398,14 @@ async function tGoBM(id){
 function tDelB(id){
   const a=tBM(),b=a.find(x=>x.id==id);if(!b||!confirm('Supprimer le marque-page '+tLbl(b.ref)+(b.c?' ['+(TFRN[b.c]||b.c)+']':'')+' ?'))return;
   tSetBM(a.filter(x=>x.id!=id));showTBMs();
+}
+
+/* ---------- Commentaire long en fenêtre (Or HaChaïm) ---------- */
+function tOH(ci,n){
+  const base='c'+ci+'_'+n,A=OHA[base];if(!A)return;
+  A.forEach((y,jx)=>delete OPEN[base+'_'+jx]);
+  wdOpen('Or HaChaïm <small class="hb" style="direction:ltr">'+esc(tLbl(TS.ids[n]))+'</small>',
+    '<div class="cmt" data-k="Or HaChaim"><span class="lab tap" onclick="tglc('+ci+','+n+')">Traduire / masquer la traduction</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
+    +A.map((y,jx)=>'<div class="blk">'+clean(y.he)+'</div><div class="tr" id="tr-'+base+'_'+jx+'"></div>').join('')+'</div>');
+  $('#wdb').querySelectorAll('.blk').forEach(markAbbr);
 }

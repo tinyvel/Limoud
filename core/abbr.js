@@ -111,9 +111,11 @@ function abLookup(tok){
   return null;
 }
 function markAbbr(root){
+  try{markRefs(root)}catch(e){}
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach(n=>{
     const t=n.nodeValue;if(!/["'\u05F4\u05F3\u2019]/.test(t))return;
+    if(n.parentNode.closest&&n.parentNode.closest('.bref'))return; /* « ירמיהו י"א » : י"א est un chapitre, pas une abréviation */
     let last=0,frag=null;
     t.replace(ABRE,(m,off)=>{
       const f=abLookup(m);if(!f)return m;
