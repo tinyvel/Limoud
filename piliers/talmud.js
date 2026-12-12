@@ -204,11 +204,12 @@ function pinSeg(n,k){
   const y=scrollY;BMSEG=0;drawDaf().then(()=>scrollTo(0,y));
 }
 const dFmt=ms=>new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-/* Ligne de la liste : même présentation que dans le module TORA (traité · page · § · commentateur, date et heure, icône de note) */
-function bmLine(b){
+/* Ligne de la liste : même présentation que dans le module Micra (traité · page · § · commentateur, date et heure, icône de note) */
+function bmLine(b,dyTop){
   const st=store(),pre='n:'+b.t+' '+b.n+b.s+':'+b.seg;
   const hasN=Object.keys(st).some(k=>(k===pre||k.indexOf(pre+'|')===0)&&typeof st[k]=='string'&&st[k]);
-  return '<div class="bmr"><button class="bmg" onclick="goB('+b.id+')"><b>'+esc(trFr(b.t))+'</b> · '+b.n+b.s+' · §'+b.seg+(b.c?' · ['+esc(comFr(b.c))+']':'')+(b.k=='d'?'<span class="bmk d">Daf Yomi</span>':'')
+  const det=esc(trFr(b.t))+' '+b.n+b.s+' · §'+b.seg+(b.c?' · ['+esc(comFr(b.c))+']':'');
+  return '<div class="bmr"><button class="bmg" onclick="goB('+b.id+')">'+(dyTop?'<b>Daf Yomi</b> · mon marque-page<small>'+det+'</small>':'<b>'+esc(trFr(b.t))+'</b> · '+b.n+b.s+' · §'+b.seg+(b.c?' · ['+esc(comFr(b.c))+']':'')+(b.k=='d'?'<span class="bmk d">Daf Yomi</span>':''))
     +'<small>posé le '+esc(dFmt(b.id))+'</small></button><span class="bmn'+(hasN?' on':'')+'" title="'+(hasN?'Note rattachée':'Aucune note')+'">📝</span><button class="bmx" onclick="delB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
 }
 /* Cycle du Daf Yomi : traités dans l'ordre du calendrier, [nom Sefaria, nombre de dafim, 1re page] (total contrôlé : 2711 dafim) */
@@ -225,11 +226,22 @@ function retardTxt(bm,r){
 }
 function showBMs(){
   scr('Marque-pages','bms');gc('marques');
-  const a=getBMs(),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>tIdx(x.t)-tIdx(y.t)||x.n-y.n||(x.s>y.s?1:-1)||x.seg-y.seg);
-  $('#m').innerHTML='<div class="bmh">📌 Tous mes marque-pages ('+(d.length+p.length)+')<small>Le marque-page Daf Yomi est unique (où j’en suis dans le calendrier, même avec du retard) ; les autres sont des repères d’étude, un par traité.</small></div>'
-   +(d.length?d.map(bmLine).join('')+'<div class="bme" id="dyr"></div>':'')+p.map(bmLine).join('')
-   +((d.length+p.length)?'':'<div class="bme">Aucun. Touchez 📌 sur un paragraphe ou sur un commentaire.</div>');
+  const a=getBMs(),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>tIdx(x.t)-tIdx(y.t)||x.n-y.n||(x.s>y.s?1:-1)||x.seg-y.seg),dm=d[0];
+  $('#m').innerHTML='<div class="bmh">📌 Marque-pages ('+(d.length+p.length)+')<small>Deux accès Daf Yomi en haut ; dessous, les repères d’étude (un par traité).</small></div>'
+   +'<div class="bmr"><button class="bmg dyt" onclick="goDYJour()"><b>Daf Yomi</b> · celui du jour<small id="dyjs">…</small></button></div>'
+   +(dm?bmLine(dm,1)+'<div class="bme" id="dyr"></div>'
+       :'<div class="bmr"><button class="bmg" disabled style="opacity:.55"><b>Daf Yomi</b> · mon marque-page<small>Aucun marque-page Daf Yomi posé</small></button></div>')
+   +(p.length?'<hr class="bmsep">'+p.map(x=>bmLine(x)).join(''):'')
+   +((d.length+p.length)?'':'<div class="bme">Touchez 📌 sur un paragraphe ou sur un commentaire pour poser un marque-page.</div>');
+  dyomi().then(r=>{const e=$('#dyjs');if(!e||SCREEN!='bms')return;e.textContent=r?(tIdx(r.t)>=0?trFr(r.t)+' '+r.n:r.t+' '+r.n+' (traité pas encore pris en charge)'):'Indisponible (connexion ?)'});
   dyRetard();
+}
+/* Depuis la liste des marque-pages : ouvre la page du Daf Yomi du jour (sans fenêtre de retour au marque-page : il est juste en dessous) */
+async function goDYJour(){
+  const r=await dyomi();
+  if(!r){toast('Daf Yomi indisponible (connexion ?)');return}
+  if(tIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
+  DYMODE=true;setCur(r.t,r.n,r.s);BMSEG=0;BMC='';go(showDaf);
 }
 function dyRetard(){
   const d=getBMs().find(b=>b.k=='d');if(!d)return;

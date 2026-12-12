@@ -190,3 +190,7 @@ button.zb img{display:block;width:26px;height:26px}
 .spi.dr small{color:var(--mu)}
 .spi.dr.rd{opacity:.6}
 .spi.dr.td{border-width:2px;font-weight:700}
+
+.bmsep{border:0;border-top:2px solid var(--bd);margin:14px 2px}
+.bmg.dyt{border:2px solid var(--ac)}
+.bmg:disabled{cursor:default}

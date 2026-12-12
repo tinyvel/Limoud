@@ -1,4 +1,4 @@
-/* Limoud – pilier TORAH (Houmach) : paracha de la semaine / Chnayim mikra, Rachi, Targoum Onkelos, commentateurs au choix.
+/* Limoud – pilier MICRA (Torah / Houmach ; identifiant interne : « torah ») : paracha de la semaine / Chnayim mikra, Rachi, Targoum Onkelos, commentateurs au choix.
    Tout ce qui est propre à la Torah est ici ; le reste (notes, traduction, vocalisation, commentateurs…) est dans core/. */
 const KPO=x=>'limoud-torah-'+x;
 const BOOKS=['Genesis','Exodus','Leviticus','Numbers','Deuteronomy'];
@@ -42,7 +42,7 @@ const OBJ_DEF_T='- Faciliter l’étude du Houmach et de ses principaux commenta
 const ATO_DEF_T='- Rachi et le Targoum Onkelos toujours à portée, masquables d’un appui ; Or HaChaïm s’ouvre dans une fenêtre\n- Jusqu’à 3 commentateurs au choix, parmi ceux de la Torah\n- Développer aussi fidèlement que possible les abréviations (rachey tevot)\n- Saisir toute question ou réflexion sur un verset, au fil de l’étude\n- Exporter tout ou partie de ses notes';
 const tLbl=id=>{const m=id.match(/^(.+) (\d+:\d+)(?:\|(.+))?$/);return m?(BOOKFR[m[1]]||m[1])+' '+m[2]+(m[3]?' · '+(TFRN[m[3]]||m[3]):''):id};
 PILS.torah={
-  id:'torah',name:'Torah',title:'TORA',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
+  id:'torah',name:'Micra',title:'MICRA',tag:'Paracha de la semaine · Houmach',cover:'img/torah_cover.webp',
   frn:TFRN,catDef:TCAT,defSel:['Or HaChaim','Ramban','Torah Temimah'],seed:Object.keys(TCOM),
   comFile:'commentateurs-torah.txt',lexFile:'lexique-torah.txt',objFile:'objectifs-torah.txt',atoFile:'atouts-torah.txt',
   src:TXT_SRC_T,avt:TXT_AVT_T,objDef:OBJ_DEF_T,atoDef:ATO_DEF_T,
@@ -166,7 +166,7 @@ function tEntrySub(){
 }
 function showTorahEntry(){
   scr('Version '+VERSION,'');gc('torah');
-  $('#m').innerHTML='<button class="spl" onclick="go(tOpenLast)" aria-label="Entrer"><img src="img/torah_cover.webp" width="600" height="796" alt="Torah"></button><div class="spt">Touchez l’image pour entrer</div><div class="spt" id="twk">'+esc(tEntrySub())+'</div>'
+  $('#m').innerHTML='<button class="spl" onclick="go(tOpenLast)" aria-label="Entrer"><img src="img/torah_cover.webp" width="600" height="796" alt="Micra"></button><div class="spt">Touchez l’image pour entrer</div><div class="spt" id="twk">'+esc(tEntrySub())+'</div>'
     +'<button class="spi" onclick="go(tBooks)">📚 Houmach : les cinq livres</button><button class="spi" onclick="go(showTBMs)">📌 Marque-pages</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
   tLoadWeek().then(tWkSub);
 }
@@ -322,7 +322,7 @@ async function tDraw(){
           h+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="'+(win?'tOH':'tglc')+'('+ci+','+n+')">'+esc(TFRN[k]||k)+'</span>'
             +(cm?'':'<button class="vb pn'+(pin?' on':'')+'" onclick="tPin('+n+',\''+esc(k)+'\')" aria-label="Marque-page sur ce commentaire">📌</button>')
             +'<button class="vb pn'+(s[ck]?' on':'')+'" data-nk="'+esc(ck)+'" onclick="openNote(\''+esc(ck)+'\')" aria-label="Ma note sur ce commentaire">✒️</button>'+(win?'':'<button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>')
-            +(win?'<div><button class="ohb" onclick="tOH('+ci+','+n+')">📖 Ouvrir ('+A.length+' remarque'+(A.length>1?'s':'')+')</button></div>':A.map((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}];return '<div class="blk">'+clean(y.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join(''))+'</div>';
+            +(win?'<div><button class="ohb" onclick="tOH('+ci+','+n+')">📖 Ouvrir ('+A.length+' remarque'+(A.length>1?'s':'')+')</button></div>':A.map((y,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:y.he,en:y.en}];return '<div class="blk"'+(y.en?' data-en="'+esc(plain(y.en))+'"':'')+'>'+clean(y.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join(''))+'</div>';
         });
         card.innerHTML=h;frag.append(card);
       }

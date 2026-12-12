@@ -1,4 +1,4 @@
-/* ---------- Vocalisation à la demande (Dicta Nakdan), comme dans TORA : le texte d'origine est conservé et rétabli en un appui ---------- */
+/* ---------- Vocalisation à la demande (Dicta Nakdan), comme dans Micra : le texte d'origine est conservé et rétabli en un appui ---------- */
 const DICTA=['https://nakdan-2-0.loadbalancer.dicta.org.il/api','https://nakdan-5-0.loadbalancer.dicta.org.il/api'];
 function dictaParse(r){
   const a=Array.isArray(r)?r:(r&&r.data)||[];

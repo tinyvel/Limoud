@@ -126,7 +126,9 @@ function markAbbr(root){
   });
 }
 /* Avant traduction seulement : abréviations à sens unique développées (le sens multiple n'est pas deviné) */
-function expandAb(s){return s.replace(ABRE,m=>{const f=abLookup(m);if(!f||LEX[f.k].length!=1)return m;return f.p+LEX[f.k][0]})}
+function expandAb(s){
+  let R=[];try{R=findRefs(s)}catch(e){} /* un folio (סנהדרין ס"ד) ou un chapitre ne sont pas des abréviations */
+  return s.replace(ABRE,(m,off)=>{if(R.some(r=>off>=r.i&&off<r.j))return m;const f=abLookup(m);if(!f||LEX[f.k].length!=1)return m;return f.p+LEX[f.k][0]})}
 function showAb(el){
   const k=el.dataset.k,p=el.dataset.p,L=LEX[k];if(!L)return;
   $('#abk').textContent=el.textContent;
