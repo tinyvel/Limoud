@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3d73"/><stop offset="1" stop-color="#1d5fa6"/></linearGradient></defs>
+<rect width="600" height="800" fill="url(#g)"/>
+<rect x="36" y="36" width="528" height="728" rx="18" fill="none" stroke="#e8c76a" stroke-width="5"/>
+<rect x="54" y="54" width="492" height="692" rx="10" fill="none" stroke="#e8c76a" stroke-width="1.5"/>
+<g fill="none" stroke="#e8c76a" stroke-width="5" stroke-linejoin="round">
+<path d="M300 292 C250 262 190 262 150 280 L150 470 C190 452 250 452 300 482 Z"/>
+<path d="M300 292 C350 262 410 262 450 280 L450 470 C410 452 350 452 300 482 Z"/>
+</g>
+<g stroke="#e8c76a" stroke-width="3" opacity=".75">
+<path d="M178 312 C205 304 240 306 270 318"/><path d="M178 342 C205 334 240 336 270 348"/><path d="M178 372 C205 364 240 366 270 378"/><path d="M178 402 C205 394 240 396 270 408"/>
+<path d="M422 312 C395 304 360 306 330 318"/><path d="M422 342 C395 334 360 336 330 348"/><path d="M422 372 C395 364 360 366 330 378"/><path d="M422 402 C395 394 360 396 330 408"/>
+</g>
+<text x="300" y="176" text-anchor="middle" font-family="Cardo,'Noto Serif Hebrew','SBL Hebrew',serif" font-size="78" fill="#e8c76a" direction="rtl">משנה ברורה</text>
+<text x="300" y="610" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="64" letter-spacing="8" fill="#ffffff">DIRSHU</text>
+<text x="300" y="664" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="26" fill="#cfe0f5">Michna Beroura · étude quotidienne</text>
+</svg>

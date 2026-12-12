@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "programme": "DIRSHU – Daf HaYomi B'Halacha (Mishnah Berurah)",
+ "regle_conservation": {
+  "resume": "Le module garde l'année précédente (N-1, pour les retardataires), l'année en cours (N) et l'année suivante (N+1) dès qu'elle est publiée. L'année X est effacée le jour où commence l'année X+2.",
+  "purge": "annee_X.purge_a_partir_du = annee_X+2.debut (renseigné dès que l'année X+2 est publiée ; tant qu'il est null, ne rien effacer)",
+  "reprise": "L'avancement d'un utilisateur est son dernier numéro de jour lu (n). Le jour à proposer est celui dont n = dernier_n + 1, cherché dans tous les fichiers chargés. Si ce n n'existe plus (fichier purgé), prévenir l'utilisateur au lieu de sauter des jours.",
+  "chazarah": "Les vendredis et samedis (Chazarah) ne figurent pas dans les fichiers ; n ne saute donc aucun jour d'étude."
+ },
+ "annees": [
+  {
+   "id": "5787",
+   "fichier": "dirshu_mishnah_berurah_5787.json",
+   "statut": "publie",
+   "debut": "2026-09-01",
+   "fin": "2027-08-31",
+   "jours_etude": 261,
+   "n_premier": 1183,
+   "n_dernier": 1443,
+   "purge_a_partir_du": null
+  }
+ ],
+ "a_venir": [
+  {
+   "id": "5788",
+   "fichier": "dirshu_mishnah_berurah_5788.json",
+   "statut": "non_publie",
+   "debut_attendu": "2027-09-01",
+   "n_premier_attendu": 1444,
+   "note": "Le luach Dirshu suivant n'est pas encore transcrit dans les sources (Hebcal s'arrête au 31/08/2027). À générer et ajouter dans annees[] dès sa publication."
+  }
+ ]
+}
