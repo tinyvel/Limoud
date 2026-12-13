@@ -78,7 +78,7 @@ function openNote(key){
   if(NW&&NW.key!=key)closeNote(true);
   const w=noteWin(),raw=store()[key]||'';
   NW={key,init:raw};
-  $('#nwt').textContent='✒️ '+anyRefFr(key.slice(2));
+  $('#nwt').textContent='✒️ '+noteTitle(key.slice(2));
   $('#nwe').innerHTML=noteHtml(raw);
   w.style.display='block';
   const e=$('#nwe');e.focus();
@@ -91,7 +91,7 @@ function noteSaveBtn(){noteAuto();toast('Note enregistrée')}
 function closeNote(quiet){
   if(!NW)return;clearTimeout(NWT);noteAuto();NW=null;
   const w=$('#nw');if(w)w.style.display='none';
-  if(!quiet&&SCREEN=='notes')showNotes();
+  if(!quiet&&SCREEN=='notes')showNotes(true);
 }
 function toggleNote(n){openNote(PIL.noteKey(n))}
 /* ---------- Mes notes ---------- */
@@ -103,29 +103,67 @@ function allNotes(){
     const id=k.slice(2),o=anyOrder(id);
     out.push({key:k,id,t:ts[k]||0,b:o.b,p:o.p,v:o.v,txt,raw:s[k]});
   });
-  return out.sort((a,b)=>a.b-b.b||a.p-b.p||a.v-b.v);
+  return out.sort((a,b)=>b.t-a.t||a.b-b.b||a.p-b.p||a.v-b.v);   /* les plus récentes d'abord */
 }
 const fmtDate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
-function showNotes(){
+let NQ='';
+/* Comparaison sans accents, sans voyelles hébraïques, sans casse */
+const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7]/g,'').toLowerCase();
+function showNotes(keep){
+  if(keep!==true)NQ='';
   scr('Mes notes personnelles','notes');gc('notes');
   const L=allNotes();
-  let h='<div class="nth" style="margin-top:10px"><small>Classées dans l’ordre de l’étude. Touchez « Modifier » pour rouvrir une note ; les modifications sont enregistrées automatiquement. Cochez des notes pour n’exporter que celles-là.</small></div>';
+  let h='<div class="nsr"><input id="nq" type="search" placeholder="🔍 Rechercher une expression" value="'+esc(NQ)+'" oninput="notesFilter(this.value)" autocomplete="off" enterkeyhint="search"><small id="nqc"></small></div>'
+   +'<div class="nth"><small>Les plus récentes d’abord. Touchez « Modifier » pour rouvrir une note ; les modifications sont enregistrées automatiquement. Cochez des notes pour n’exporter ou ne partager que celles-là.</small></div>';
   if(!L.length)h+='<div id="msg">Aucune note pour le moment.<br>Touchez ✒️ sur un paragraphe pour en écrire une.</div>';
-  L.forEach(n=>{h+='<div class="nt" data-key="'+esc(n.key)+'"><div class="nth"><label><input type="checkbox" class="nsel"> <b>'+esc(anyRefFr(n.id))+'</b></label><small>'+(n.t?fmtDate(n.t):'')+'</small></div><div class="nbody" dir="auto">'+noteHtml(n.raw)+'</div><div class="row"><button onclick="editNote(this)">Modifier</button><button onclick="delNote(this)">Supprimer</button></div></div>'});
+  L.forEach(n=>{h+='<div class="nt" data-key="'+esc(n.key)+'"><div class="nth"><label><input type="checkbox" class="nsel"> <b>'+esc(noteTitle(n.id))+'</b></label><small>'+(n.t?fmtDate(n.t):'')+'</small></div><div class="nbody" dir="auto">'+noteHtml(n.raw)+'</div><div class="row"><button onclick="editNote(this)">Modifier</button><button onclick="delNote(this)">Supprimer</button></div></div>'});
   $('#m').innerHTML=h+'<div id="bakx"></div>';
-  $('#bak').innerHTML='<button onclick="history.back()">← Retour</button><button onclick="exportNotes()">⬇ Exporter</button>';
+  $('#bak').innerHTML='<button onclick="history.back()">← Retour</button><button onclick="exportNotes()">⬇ Exporter</button><button onclick="shareNotes()">📤 Partager</button>';
+  if(NQ)notesFilter(NQ);
+}
+/* Recherche : masque les notes qui ne contiennent pas l'expression (titre ou texte) */
+function notesFilter(q){
+  NQ=q;const k=nrm(q).trim();let n=0;
+  document.querySelectorAll('.nt').forEach(d=>{
+    const t=nrm(((d.querySelector('b')||{}).textContent||'')+' '+((d.querySelector('.nbody')||{}).textContent||''));
+    const ok=!k||t.indexOf(k)>=0;d.style.display=ok?'':'none';if(ok)n++;
+  });
+  const c=$('#nqc');if(c)c.textContent=k?(n?n+(n>1?' notes trouvées':' note trouvée'):'Aucune note ne contient cette expression'):'';
 }
 function editNote(b){openNote(b.closest('.nt').dataset.key)}
-function delNote(b){if(!confirm('Supprimer cette note ?'))return;const d=b.closest('.nt'),s=store();delete s[d.dataset.key];if(s.nts)delete s.nts[d.dataset.key];put(s);d.remove();penSync()}
+/* Suppression : fenêtre de confirmation titrée du nom de la note */
+let NDEL=null;
+function delNote(b){
+  NDEL=b.closest('.nt').dataset.key;
+  $('#nddt').textContent=noteTitle(NDEL.slice(2));
+  $('#ndd').style.display='flex';
+}
+function delNoteDo(ok){
+  const k=NDEL;NDEL=null;$('#ndd').style.display='none';
+  if(!ok||!k)return;
+  if(NW&&NW.key==k)closeNote(true);
+  const s=store();delete s[k];if(s.nts)delete s.nts[k];put(s);
+  const d=[...document.querySelectorAll('.nt')].find(x=>x.dataset.key==k);if(d)d.remove();
+  penSync();notesFilter(NQ);toast('Note supprimée');
+}
 function notesText(keys){
   const L=allNotes().filter(n=>!keys||keys.includes(n.key));
-  return 'Mes notes personnelles – Limoud\n'+new Date().toLocaleDateString('fr-FR')+'\n\n'+L.map(n=>anyRefFr(n.id)+(n.t?' ('+fmtDate(n.t)+')':'')+'\n'+n.txt).join('\n\n———\n\n')+'\n';
+  return 'Mes notes personnelles – Limoud\n'+new Date().toLocaleDateString('fr-FR')+'\n\n'+L.map(n=>noteTitle(n.id)+(n.t?' ('+fmtDate(n.t)+')':'')+'\n'+n.txt).join('\n\n———\n\n')+'\n';
 }
+/* Notes cochées (et visibles, si une recherche est en cours) */
+function selNotes(){return [...document.querySelectorAll('.nt')].filter(d=>d.style.display!='none'&&d.querySelector('.nsel').checked).map(d=>d.dataset.key)}
 function exportNotes(){
   const all=allNotes();if(!all.length){toast('Aucune note à exporter');return}
-  const sel=[...document.querySelectorAll('.nsel:checked')].map(c=>c.closest('.nt').dataset.key);
+  const sel=selNotes();
   if(!sel.length&&!confirm('Aucune note cochée : exporter les '+all.length+' notes ?'))return;
   const b=new Blob([notesText(sel.length?sel:null)],{type:'text/plain;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=sel.length?'notes-selection.txt':'notes-limoud.txt';a.click();
   toast((sel.length||all.length)+' note'+((sel.length||all.length)>1?'s exportées':' exportée'));
+}
+/* Partage des notes cochées (SMS, WhatsApp, e-mail… au choix de l'appareil) */
+async function shareNotes(){
+  const sel=selNotes();if(!sel.length){toast('Cochez d’abord une ou plusieurs notes à partager');return}
+  const txt=notesText(sel);
+  if(navigator.share){try{await navigator.share({title:'Mes notes – Limoud',text:txt});return}catch(e){if(e&&e.name=='AbortError')return}}
+  try{await navigator.clipboard.writeText(txt);toast('Partage indisponible ici : texte copié, collez-le où vous voulez')}catch(e){toast('Partage impossible sur cet appareil')}
 }

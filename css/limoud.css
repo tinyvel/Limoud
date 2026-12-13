@@ -40,12 +40,12 @@ button{font:inherit;color:inherit}
 .bmg small{color:var(--mu)}
 .bmx{flex:0 0 52px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:1.2rem}
 .bme{color:var(--mu);font-size:.9rem;padding:6px 4px}
-#bmd,#tbm,#abd,#bmq,#tcd,#wd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
-#bmd>div,#tbm>div,#abd>div,#bmq>div,#tcd>div,#wd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
-#bmd button,#tbm button,#abd button,#bmq button,#tcd button,#wd>div>button{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:11px 12px;font-size:.95rem}
+#bmd,#tbm,#abd,#bmq,#tcd,#wd,#ndd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#bmd>div,#tbm>div,#abd>div,#bmq>div,#tcd>div,#wd>div,#ndd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
+#bmd button,#tbm button,#abd button,#bmq button,#tcd button,#wd>div>button,#ndd button{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:11px 12px;font-size:.95rem}
 #bmd button small,#tbm button small,#abd button small,#bmq button small{display:block;color:var(--mu);font-size:.78rem}
-#bmd button.del,#tbm button.del,#abd button.del,#bmq button.del,#tcd button.del,#wd>div>button.del{border-color:var(--bd);color:var(--tx)}
-#bmd h2,#tbm h2,#abd h2,#bmq h2,#tcd h2,#wd h2{font-size:1rem;margin:0 0 4px;color:var(--ac)}
+#bmd button.del,#tbm button.del,#abd button.del,#bmq button.del,#tcd button.del,#wd>div>button.del,#ndd button.del{border-color:var(--bd);color:var(--tx)}
+#bmd h2,#tbm h2,#abd h2,#bmq h2,#tcd h2,#wd h2,#ndd h2{font-size:1rem;margin:0 0 4px;color:var(--ac)}
 .vh{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--mu);margin-bottom:6px;direction:ltr}
 .vh span button{border:0;background:none;font-size:1.1rem;padding:4px 7px;filter:grayscale(1);opacity:.45}
 .vh span button.on{filter:none;opacity:1}
@@ -194,3 +194,15 @@ button.zb img{display:block;width:26px;height:26px}
 .bmsep{border:0;border-top:2px solid var(--bd);margin:14px 2px}
 .bmg.dyt{border:2px solid var(--ac)}
 .bmg:disabled{cursor:default}
+
+/* Notes : recherche, aperçu limité à 10 lignes (défilement au-delà), confirmation de suppression */
+.nsr{margin:10px 0 4px}
+.nsr input{width:100%;box-sizing:border-box;font-size:1rem;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+.nsr small{display:block;color:var(--mu);font-size:.8rem;margin:4px 2px 0}
+.nbody{line-height:1.45;max-height:14.5em;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#ndd h2{font-size:1.05rem;margin:0 0 8px}
+#nddb{color:var(--mu);font-size:.95rem;margin-bottom:6px}
+/* Micra : libellés des livres et des parachiot aérés (nom français, nom hébreu, puis référence) */
+.spi.pr{padding:12px 14px}
+.spi.pr .pn{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:6px 22px}
+.spi.pr small{display:block;margin-top:6px;color:var(--mu);font-size:.78rem}

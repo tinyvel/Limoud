@@ -9,6 +9,9 @@ function enterPil(id){usePil(id);go(PIL.showEntry)}
 /* Ordre et libellé d'une note, quel que soit le pilier auquel appartient sa référence */
 function anyOrder(id){for(const k in PILS){const o=PILS[k].noteOrder(id);if(o)return o}return {b:99,p:0,v:0}}
 function anyRefFr(id){for(const k in PILS){if(PILS[k].noteOrder(id))return PILS[k].refFr(id)}return id}
+function anyPilName(id){for(const k in PILS){if(PILS[k].noteOrder(id))return PILS[k].name}return ''}
+/* Titre complet d'une note : origine (Micra, Talmud, Dirshu) + référence */
+function noteTitle(id){const p=anyPilName(id);return (p?p+' · ':'')+anyRefFr(id)}
 function showHome(){
   scr('Version '+VERSION,'home');gc('accueil');
   const last=PIL&&PIL.id;

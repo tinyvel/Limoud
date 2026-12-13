@@ -173,7 +173,7 @@ function showTorahEntry(){
 /* ---------- Choix d'une paracha ---------- */
 function tBooks(){
   scr('Houmach','tbooks');gc('livres');
-  $('#m').innerHTML='<div style="margin-top:10px"></div>'+BOOKS.map(b=>'<button class="spi" onclick="go(tParashot,\''+b+'\')">'+BOOKFR[b]+' <span class="he">'+BOOKHE[b]+'</span></button>').join('');
+  $('#m').innerHTML='<div style="margin-top:10px"></div>'+BOOKS.map(b=>'<button class="spi pr" onclick="go(tParashot,\''+b+'\')"><span class="pn"><span>'+BOOKFR[b]+'</span><span class="he">'+BOOKHE[b]+'</span></span></button>').join('');
 }
 let TBOOK='';
 async function tParashot(book){
@@ -182,7 +182,7 @@ async function tParashot(book){
   try{
     const nodes=await tBookNodes(book);
     if(SCREEN!='tplist'||TBOOK!=book)return;
-    $('#m').innerHTML='<div style="margin-top:10px"></div>'+nodes.map((n,i)=>'<button class="spi" onclick="go(tOpenList,\''+book+'\','+i+')">'+esc(parFr(n.en))+(n.he?' <span class="he">'+esc(n.he)+'</span>':'')+'<small>'+esc(tLbl(n.ref.replace(/-.*$/,'')))+'</small></button>').join('');
+    $('#m').innerHTML='<div style="margin-top:10px"></div>'+nodes.map((n,i)=>'<button class="spi pr" onclick="go(tOpenList,\''+book+'\','+i+')"><span class="pn"><span>'+esc(parFr(n.en))+'</span>'+(n.he?'<span class="he">'+esc(n.he)+'</span>':'')+'</span><small>'+esc(tLbl(n.ref.replace(/-.*$/,'')))+'</small></button>').join('');
   }catch(e){$('#m').innerHTML='<div id="msg">Erreur : '+esc(e.message)+'<br>Vérifiez la connexion internet.</div>'}
 }
 /* ---------- Ouverture : mode « Étude » (toute paracha) ou « Chnayim mikra » (paracha de la semaine) ---------- */
