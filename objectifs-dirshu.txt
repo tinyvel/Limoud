@@ -1,5 +1,0 @@
-- Suivre l’étude quotidienne de la Michna Beroura selon le calendrier Dirshu
-- Retrouver à tout moment le passage du jour, ou celui où l’on en est resté
-- Permettre aux retardataires de poursuivre leur cycle, d’une année à l’autre
-- Enregistrer questions et réflexions personnelles qu’inspire l’étude
-- Rendre accessibles les textes par des traductions disponibles ou automatiques
