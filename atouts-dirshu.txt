@@ -1,6 +1,0 @@
-- Le passage du jour (Choulhan Aroukh puis Michna Beroura), tiré de Sefaria
-- Retard ou « à jour » affiché dès l’accueil du module
-- « ✔ Lu » : un appui enregistre votre progression et ouvre le jour suivant
-- Calendrier mois par mois pour rattraper ou revoir un jour
-- Notes personnelles sur chaque paragraphe, exportables avec les autres notes
-- Développer aussi fidèlement que possible les abréviations (rachey tevot)
