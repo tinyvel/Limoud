@@ -21,8 +21,8 @@ Yad Ramah | Yad Ramah
 Nimukei Yosef | Nimouké Yossef
 Shita Mekubetzet | Chita Mékoubetsèt
 Maharam | Maharam`;
-const tIdx=n=>TR.findIndex(x=>x[0]==n);
-const trFr=n=>(TR[tIdx(n)]||[n,n])[1];
+const taIdx=n=>TR.findIndex(x=>x[0]==n);
+const trFr=n=>(TR[taIdx(n)]||[n,n])[1];
 const refOf=c=>c.t+' '+c.n+c.s;
 const refFr=id=>{const m=id.match(/^(.+?) (\d+[ab])(?::(\d+))?(?:\|(.+))?$/);return m?trFr(m[1])+' '+m[2]+(m[3]?' · §'+m[3]:'')+(m[4]?' · '+(FRN[m[4]]||m[4]):''):id};
 const ATO_DEF=`- Une page à la fois, face à ses commentaires : commentateurs au choix (3 au maximum), dont les noms s’inscrivent dans le bandeau
@@ -40,21 +40,21 @@ const KPT=x=>'limoud-talmud-'+x;
 PILS.talmud={
   id:'talmud',name:'Talmud',title:'Talmud',tag:'Daf Yomi · page au choix',cover:'img/talmud_cover.svg',
   frn:FRN,catDef:CAT_DEF,defSel:['Rashi'],seed:['Rashi','Tosafot','Maharsha','Steinsaltz'],
-  comFile:'commentateurs-talmud.txt',lexFile:'lexique-talmud.txt',laazimDir:'laazim/',objFile:'objectifs.txt',atoFile:'atouts.txt',
+  comFile:'commentateurs-talmud.txt',lexFile:'lexique-talmud.txt',laazimDir:'laazim/',objFile:'objectifs-talmud.txt',atoFile:'atouts-talmud.txt',
   src:TXT_SRC,avt:TXT_AVT,objDef:OBJ_DEF,atoDef:ATO_DEF,
   screen:'daf',bar:()=>bar(),redraw:()=>drawDaf(),showEntry:()=>showSplash(),
   refFr:refFr,
   noteKey:n=>'n:'+refOf(CUR)+':'+n,
-  noteOrder:id=>{const m=id.match(/^(.+?) (\d+)([ab]):(\d+)(?:\|.+)?$/);return m?{b:10+tIdx(m[1]),p:+m[2]*2+(m[3]=='b'?1:0),v:+m[4]}:null}
+  noteOrder:id=>{const m=id.match(/^(.+?) (\d+)([ab]):(\d+)(?:\|.+)?$/);return m?{b:10+taIdx(m[1]),p:+m[2]*2+(m[3]=='b'?1:0),v:+m[4]}:null}
 };
 let CUR={t:'Berakhot',n:2,s:'a'},DY=null;
 function setCur(t,n,s){CUR={t,n:+n,s};try{localStorage.setItem(KPT('cur'),JSON.stringify(CUR))}catch(e){}}
-try{const c=JSON.parse(localStorage.getItem(KPT('cur'))||'null');if(c&&tIdx(c.t)>=0)CUR=c}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(KPT('cur'))||'null');if(c&&taIdx(c.t)>=0)CUR=c}catch(e){}
 let BMSEG=0,DC=null,BMC='',DYMODE=false; /* DYMODE : on étudie « en Daf Yomi » (bouton allumé, ou en rattrapage depuis le marque-page Daf Yomi) */
 const SPLASH='<img src="img/talmud_cover.svg" width="600" height="800" alt="Talmud">';
 function showSplash(){
   scr('Version '+VERSION,'');gc('accueil');
-  $('#m').innerHTML='<button class="spl" onclick="go(showDaf)" aria-label="Entrer">'+SPLASH+'</button><div class="spt">Touchez l’image pour entrer</div><button class="spi" onclick="go(tOrders)">📚 Talmud : les six ordres</button><button class="spi" onclick="go(showBMs)">📌 Marque-pages</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
+  $('#m').innerHTML='<button class="spl" onclick="go(showDaf)" aria-label="Entrer">'+SPLASH+'</button><div class="spt">Touchez l’image pour entrer</div><button class="spi" onclick="go(taOrders)">📚 Talmud : les six ordres</button><button class="spi" onclick="go(showBMs)">📌 Marque-pages</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
 }
 /* ---------- Les six ordres (sedarim) et leurs traités (même logique que Micra > Houmach > livre) ---------- */
 const TRHE={'Berakhot':'ברכות','Shabbat':'שבת','Eruvin':'עירובין','Pesachim':'פסחים','Rosh Hashanah':'ראש השנה','Yoma':'יומא','Sukkah':'סוכה','Beitzah':'ביצה','Taanit':'תענית','Megillah':'מגילה','Moed Katan':'מועד קטן','Chagigah':'חגיגה','Yevamot':'יבמות','Ketubot':'כתובות','Nedarim':'נדרים','Nazir':'נזיר','Sotah':'סוטה','Gittin':'גיטין','Kiddushin':'קידושין','Bava Kamma':'בבא קמא','Bava Metzia':'בבא מציעא','Bava Batra':'בבא בתרא','Sanhedrin':'סנהדרין','Makkot':'מכות','Shevuot':'שבועות','Avodah Zarah':'עבודה זרה','Horayot':'הוריות','Zevachim':'זבחים','Menachot':'מנחות','Chullin':'חולין','Bekhorot':'בכורות','Arakhin':'ערכין','Temurah':'תמורה','Keritot':'כריתות','Meilah':'מעילה','Niddah':'נדה'};
@@ -66,16 +66,16 @@ const ORDRES=[
  ['Kodashim','קָדָשִׁים','Choses saintes','culte du Temple, sacrifices et règles d’abattage rituel',['Zevachim','Menachot','Chullin','Bekhorot','Arakhin','Temurah','Keritot','Meilah']],
  ['Tahorot','טָהֳרוֹת','Puretés','lois de pureté et d’impureté rituelle',['Niddah']]
 ];
-function tOrders(){
-  scr('Talmud de Babylone','tordres');gc('ordres');
-  $('#m').innerHTML='<div style="margin-top:10px"></div>'+ORDRES.map((o,i)=>'<button class="spi pr" onclick="go(tOrder,'+i+')"><span class="pn"><span>'+esc(o[0])+'</span><span class="he">'+o[1]+'</span></span><small>'+esc(o[2])+' : '+esc(o[3])+'</small></button>').join('');
+function taOrders(){
+  scr('Talmud de Babylone','taordres');gc('ordres');
+  $('#m').innerHTML='<div style="margin-top:10px"></div>'+ORDRES.map((o,i)=>'<button class="spi pr" onclick="go(taOrder,'+i+')"><span class="pn"><span>'+esc(o[0])+'</span><span class="he">'+o[1]+'</span></span><small>'+esc(o[2])+' : '+esc(o[3])+'</small></button>').join('');
 }
-function tOrder(i){
-  const o=ORDRES[i];scr(o[0]+' · '+o[2],'torder');gc('ordre');
-  $('#m').innerHTML='<div style="margin-top:10px"></div>'+o[4].map(n=>{const x=TR[tIdx(n)];return '<button class="spi pr" onclick="tOpenTr(\''+n+'\')"><span class="pn"><span>'+esc(x[1])+'</span><span class="he">'+(TRHE[n]||'')+'</span></span><small>2a → '+x[2]+x[3]+'</small></button>'}).join('');
+function taOrder(i){
+  const o=ORDRES[i];scr(o[0]+' · '+o[2],'taorder');gc('ordre');
+  $('#m').innerHTML='<div style="margin-top:10px"></div>'+o[4].map(n=>{const x=TR[taIdx(n)];return '<button class="spi pr" onclick="taOpenTr(\''+n+'\')"><span class="pn"><span>'+esc(x[1])+'</span><span class="he">'+(TRHE[n]||'')+'</span></span><small>2a → '+x[2]+x[3]+'</small></button>'}).join('');
 }
 /* Ouvre le traité : reprend là où l'on en était s'il s'agit du traité en cours, sinon première page (2a) */
-function tOpenTr(n){DYMODE=false;if(CUR.t!=n)setCur(n,2,'a');BMSEG=0;BMC='';go(showDaf)}
+function taOpenTr(n){DYMODE=false;if(CUR.t!=n)setCur(n,2,'a');BMSEG=0;BMC='';go(showDaf)}
 async function showDaf(){
   scr('Version '+VERSION,'daf');
   $('#m').innerHTML='<div id="bar"></div><div id="dafc"></div><div id="foot"></div>';
@@ -89,7 +89,7 @@ function bar(){
    +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button></div>'
    +'<div class="br" id="cmrow">'+sel.map((k,i)=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="toggleCom('+i+')">'+esc(comFr(k))+'</button>').join('')+'<button class="cm ot" onclick="go(showComs)">Autre…</button></div>';
 }
-function maxIdx(t){const x=TR[tIdx(t)];return x[2]*2+(x[3]=='b'?1:0)}
+function maxIdx(t){const x=TR[taIdx(t)];return x[2]*2+(x[3]=='b'?1:0)}
 function step(d){
   let i=CUR.n*2+(CUR.s=='b'?1:0)+d;
   if(i<4||i>maxIdx(CUR.t)){toast(i<4?'Début du traité':'Fin du traité');return}
@@ -114,7 +114,7 @@ async function dyomi(){
     const it=(d.calendar_items||[]).find(x=>ti(x)=='Daf Yomi');
     /* Sefaria donne « Arakhin 19 » (le daf entier) : on ouvre la face a ; « 19a » est aussi accepté */
     const m=it&&String(it.ref||'').match(/^(.+?) (\d+)([ab])?(?:\D.*)?$/);
-    if(m&&(tIdx(m[1])>=0||CYC.some(x=>x[0]==m[1]))){const r={t:m[1],n:+m[2],s:m[3]||'a'};try{localStorage.setItem(k,JSON.stringify(r))}catch(e){}return r}
+    if(m&&(taIdx(m[1])>=0||CYC.some(x=>x[0]==m[1]))){const r={t:m[1],n:+m[2],s:m[3]||'a'};try{localStorage.setItem(k,JSON.stringify(r))}catch(e){}return r}
   }catch(e){}
   return null;
 }
@@ -126,7 +126,7 @@ function dySync(){dyomi().then(()=>{const b=$('#dyb');if(b)b.className=dyCls()})
 async function goDY(){
   const r=await dyomi();
   if(!r){toast('Daf Yomi indisponible (connexion ?)');return}
-  if(tIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
+  if(taIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
   DYMODE=true;setCur(r.t,r.n,r.s);BMSEG=0;BMC='';
   const d=getBMs().find(b=>b.k=='d'),p=drawDaf();
   if(d)askDYBM(d,r);
@@ -223,14 +223,14 @@ function pinSeg(n,k){
   }
   const y=scrollY;BMSEG=0;drawDaf().then(()=>scrollTo(0,y));
 }
-const dFmt=ms=>new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const taFmt=ms=>new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 /* Ligne de la liste : même présentation que dans le module Micra (traité · page · § · commentateur, date et heure, icône de note) */
 function bmLine(b,dyTop){
   const st=store(),pre='n:'+b.t+' '+b.n+b.s+':'+b.seg;
   const hasN=Object.keys(st).some(k=>(k===pre||k.indexOf(pre+'|')===0)&&typeof st[k]=='string'&&st[k]);
   const det=esc(trFr(b.t))+' '+b.n+b.s+' · §'+b.seg+(b.c?' · ['+esc(comFr(b.c))+']':'');
   return '<div class="bmr"><button class="bmg" onclick="goB('+b.id+')">'+(dyTop?'<b>Daf Yomi</b> · mon marque-page<small>'+det+'</small>':'<b>'+esc(trFr(b.t))+'</b> · '+b.n+b.s+' · §'+b.seg+(b.c?' · ['+esc(comFr(b.c))+']':'')+(b.k=='d'?'<span class="bmk d">Daf Yomi</span>':''))
-    +'<small>posé le '+esc(dFmt(b.id))+'</small></button><span class="bmn'+(hasN?' on':'')+'" title="'+(hasN?'Note rattachée':'Aucune note')+'">📝</span><button class="bmx" onclick="delB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
+    +'<small>posé le '+esc(taFmt(b.id))+'</small></button><span class="bmn'+(hasN?' on':'')+'" title="'+(hasN?'Note rattachée':'Aucune note')+'">📝</span><button class="bmx" onclick="delB('+b.id+')" aria-label="Supprimer">🗑</button></div>';
 }
 /* Cycle du Daf Yomi : traités dans l'ordre du calendrier, [nom Sefaria, nombre de dafim, 1re page] (total contrôlé : 2711 dafim) */
 const CYC=[['Berakhot',63],['Shabbat',156],['Eruvin',104],['Pesachim',120],['Shekalim',21],['Yoma',87],['Sukkah',55],['Beitzah',39],['Rosh Hashanah',34],['Taanit',30],['Megillah',31],['Moed Katan',28],['Chagigah',26],['Yevamot',121],['Ketubot',111],['Nedarim',90],['Nazir',65],['Sotah',48],['Gittin',89],['Kiddushin',81],['Bava Kamma',118],['Bava Metzia',118],['Bava Batra',175],['Sanhedrin',112],['Makkot',23],['Shevuot',48],['Avodah Zarah',75],['Horayot',13],['Zevachim',119],['Menachot',109],['Chullin',141],['Bekhorot',60],['Arakhin',33],['Temurah',33],['Keritot',27],['Meilah',21],['Kinnim',3,23],['Tamid',8,26],['Middot',4,34],['Niddah',72]];
@@ -246,21 +246,21 @@ function retardTxt(bm,r){
 }
 function showBMs(){
   scr('Marque-pages','bms');gc('marques');
-  const a=getBMs(),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>tIdx(x.t)-tIdx(y.t)||x.n-y.n||(x.s>y.s?1:-1)||x.seg-y.seg),dm=d[0];
+  const a=getBMs(),d=a.filter(b=>b.k=='d'),p=a.filter(b=>b.k=='p').sort((x,y)=>taIdx(x.t)-taIdx(y.t)||x.n-y.n||(x.s>y.s?1:-1)||x.seg-y.seg),dm=d[0];
   $('#m').innerHTML='<div class="bmh">📌 Marque-pages ('+(d.length+p.length)+')<small>Deux accès Daf Yomi en haut ; dessous, les repères d’étude (un par traité).</small></div>'
    +'<div class="bmr"><button class="bmg dyt" onclick="goDYJour()"><b>Daf Yomi</b> · celui du jour<small id="dyjs">…</small></button></div>'
    +(dm?bmLine(dm,1)+'<div class="bme" id="dyr"></div>'
        :'<div class="bmr"><button class="bmg" disabled style="opacity:.55"><b>Daf Yomi</b> · mon marque-page<small>Aucun marque-page Daf Yomi posé</small></button></div>')
    +(p.length?'<hr class="bmsep">'+p.map(x=>bmLine(x)).join(''):'')
    +((d.length+p.length)?'':'<div class="bme">Touchez 📌 sur un paragraphe ou sur un commentaire pour poser un marque-page.</div>');
-  dyomi().then(r=>{const e=$('#dyjs');if(!e||SCREEN!='bms')return;e.textContent=r?(tIdx(r.t)>=0?trFr(r.t)+' '+r.n:r.t+' '+r.n+' (traité pas encore pris en charge)'):'Indisponible (connexion ?)'});
+  dyomi().then(r=>{const e=$('#dyjs');if(!e||SCREEN!='bms')return;e.textContent=r?(taIdx(r.t)>=0?trFr(r.t)+' '+r.n:r.t+' '+r.n+' (traité pas encore pris en charge)'):'Indisponible (connexion ?)'});
   dyRetard();
 }
 /* Depuis la liste des marque-pages : ouvre la page du Daf Yomi du jour (sans fenêtre de retour au marque-page : il est juste en dessous) */
 async function goDYJour(){
   const r=await dyomi();
   if(!r){toast('Daf Yomi indisponible (connexion ?)');return}
-  if(tIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
+  if(taIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
   DYMODE=true;setCur(r.t,r.n,r.s);BMSEG=0;BMC='';go(showDaf);
 }
 function dyRetard(){

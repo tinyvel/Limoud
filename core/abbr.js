@@ -89,7 +89,7 @@ function senseParse(v,ext){
 }
 const LEXB={},LEXBG={};
 LEXTXT.split('\n').forEach(l=>{const i=l.indexOf('|'),k=l.slice(0,i),S=senseParse(l.slice(i+1),false);LEXB[k]=S.map(x=>x[0]);LEXBG[k]=S.map(x=>x[1])});
-/* Lexique actif = lexique intégré + lexique propre au pilier (fichier texte modifiable, ex. lexique-torah.txt, lexique-talmud.txt).
+/* Lexique actif = lexique intégré + lexique propre au pilier (fichier texte modifiable, ex. lexique-micra.txt, lexique-talmud.txt, lexique-michna-beroura.txt).
    Format du fichier : une ligne « abréviation = développement :: sens français » (le « :: sens français » est facultatif ;
    plusieurs sens : séparés par « / ») ; lignes vides et lignes commençant par # ignorées.
    Une entrée du fichier complète le lexique intégré, ou le remplace si l'abréviation y figure déjà ;

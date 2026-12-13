@@ -1,17 +1,31 @@
 # Limoud
 
-Appli d'étude (PWA) : socle commun + piliers (Talmud, Micra, Dirshu).
+Appli d'étude (PWA) : socle commun + trois piliers.
+
+## Glossaire (un seul nom par notion — à respecter dans le code, les fichiers et les textes)
+
+| Pilier (l'œuvre) | Identifiant interne | Préfixes du code | Programme quotidien associé |
+|---|---|---|---|
+| Talmud | `talmud` | `ta…` (partiel : voir plus bas) | Daf Yomi (`dy…`) |
+| Micra (Torah, Houmach) | `micra` | `mi…` / `MI_…` | Chnayim mikra |
+| Michna Beroura | `michna-beroura` | `mb…` / `MB_…` | Dirshu (dossier `dirshu/`) |
+
+- L'identifiant interne sert aux clés de stockage (`limoud-<id>-…`), aux écrans, aux compteurs et au nom des fichiers de pilier (`piliers/<id>.js`, `lexique-<id>.txt`, `objectifs-<id>.txt`, `atouts-<id>.txt`, `commentateurs-<id>.txt`, `img/<id>_cover.*`).
+- « Dirshu » désigne uniquement le programme d'étude quotidien (calendrier dans `dirshu/`), jamais le pilier.
+- « Torah » désigne le texte (Sefaria, `laazim/Torah.json`), jamais le pilier.
+- Avant la v1.00, aucune compatibilité n'est garantie : notes et marque-pages peuvent être perdus d'une version à l'autre.
+- Reste à harmoniser plus tard (non fait en v0.15) : les identifiants HTML/CSS (`#tsel`, `#dend`, `.dsub`…), et les noms de fonctions du Talmud sans préfixe (`bar`, `step`, `showDaf`…).
 
 - `index.html` : coquille + numéro de version (`VERSION`, à changer à chaque mise à jour)
 - `core/` : socle commun (notes, stockage, traduction, vocalisation, la'azim, abréviations, références bibliques cliquables (`refs.js`), commentateurs, réglages, choix du pilier)
-- `piliers/talmud.js`, `piliers/torah.js` (pilier **Micra** : le nom affiché est « Micra », l'identifiant interne reste `torah` pour conserver notes, marque-pages et noms de fichiers), `piliers/dirshu.js` : tout ce qui est propre à chaque pilier
+- `piliers/talmud.js`, `piliers/micra.js`, `piliers/michna-beroura.js` : tout ce qui est propre à chaque pilier
 - `boot.js` : démarrage
 - `dirshu/` : calendrier Dirshu (Michna Beroura) : `dirshu_manifest.json` (années disponibles, règle de conservation) + un fichier par année ; pour ajouter une année : déposer son fichier dans ce dossier et l'ajouter à `annees` dans le manifest
 - `laazim/` : un .json par traité (Talmud)
-- Textes modifiables sans toucher au code : `objectifs*.txt`, `atouts*.txt` (dont `*-dirshu.txt`), `commentateurs-talmud.txt`, `commentateurs-torah.txt`, `lexique-torah.txt`, `lexique-talmud.txt`, `lexique-dirshu.txt` (abréviations propres à chaque pilier : « abréviation = développement :: sens français », le sens français étant facultatif ; complète ou remplace le lexique intégré)
+- Textes modifiables sans toucher au code : `objectifs-<pilier>.txt`, `atouts-<pilier>.txt`, `commentateurs-<pilier>.txt`, `lexique-<pilier>.txt` (abréviations propres à chaque pilier : « abréviation = développement :: sens français », le sens français étant facultatif ; complète ou remplace le lexique intégré)
 
-- Notes (`core/notes.js`) : écran « Mes notes personnelles » (plus récentes d’abord, recherche, export et partage des notes cochées, origine Micra/Talmud/Dirshu dans le titre, confirmation de suppression, aperçu limité à 10 lignes)
-- Notes (`core/notes.js`) : écran « Mes notes personnelles » (plus récentes d’abord, recherche, export et partage des notes cochées, origine Micra/Talmud/Dirshu dans le titre, confirmation de suppression, aperçu limité à 10 lignes)
+- Notes (`core/notes.js`) : écran « Mes notes personnelles » (plus récentes d’abord, recherche, export et partage des notes cochées, origine Micra/Talmud/Michna Beroura dans le titre, confirmation de suppression, aperçu limité à 10 lignes)
+- Notes (`core/notes.js`) : écran « Mes notes personnelles » (plus récentes d’abord, recherche, export et partage des notes cochées, origine Micra/Talmud/Michna Beroura dans le titre, confirmation de suppression, aperçu limité à 10 lignes)
 - Talmud : accueil > « les six ordres » (`tOrders`, `ORDRES` dans `piliers/talmud.js`) > traités de l’ordre > page du traité
 - Références cliquables (`core/refs.js`) : livres bibliques (verset précisé grâce à la traduction anglaise de Sefaria quand elle le donne ; « שם י"ב » = même livre, chapitre 12) et passages du Talmud (traité + folio, ex. סנהדרין ס"ד), qui ne sont jamais lus comme des abréviations
 
