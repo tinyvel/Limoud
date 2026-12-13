@@ -12,7 +12,7 @@ const dLbl=id=>{let m=id.match(D_RE_MB);if(m)return 'Michna Beroura '+m[1]+':'+m
 PILS.dirshu={
   id:'dirshu',name:'Dirshu',title:'DIRSHU',tag:'Michna Beroura · étude quotidienne',cover:'img/dirshu_cover.svg',
   frn:{},catDef:'',defSel:[],seed:[],
-  comFile:'commentateurs-dirshu.txt',objFile:'objectifs-dirshu.txt',atoFile:'atouts-dirshu.txt',
+  comFile:'commentateurs-dirshu.txt',lexFile:'lexique-dirshu.txt',objFile:'objectifs-dirshu.txt',atoFile:'atouts-dirshu.txt',
   src:D_TXT_SRC,avt:D_TXT_AVT,objDef:D_OBJ_DEF,atoDef:D_ATO_DEF,
   screen:'dirshu',bar:()=>dBar(),redraw:()=>dDraw(),showEntry:()=>showDirshuEntry(),
   refFr:dLbl,

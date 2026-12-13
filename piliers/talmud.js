@@ -40,7 +40,7 @@ const KPT=x=>'limoud-talmud-'+x;
 PILS.talmud={
   id:'talmud',name:'Talmud',title:'Talmud',tag:'Daf Yomi · page au choix',cover:'img/talmud_cover.svg',
   frn:FRN,catDef:CAT_DEF,defSel:['Rashi'],seed:['Rashi','Tosafot','Maharsha','Steinsaltz'],
-  comFile:'commentateurs-talmud.txt',laazimDir:'laazim/',objFile:'objectifs.txt',atoFile:'atouts.txt',
+  comFile:'commentateurs-talmud.txt',lexFile:'lexique-talmud.txt',laazimDir:'laazim/',objFile:'objectifs.txt',atoFile:'atouts.txt',
   src:TXT_SRC,avt:TXT_AVT,objDef:OBJ_DEF,atoDef:ATO_DEF,
   screen:'daf',bar:()=>bar(),redraw:()=>drawDaf(),showEntry:()=>showSplash(),
   refFr:refFr,

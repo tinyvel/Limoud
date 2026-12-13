@@ -1,10 +1,15 @@
-# Lexique de la Torah : abréviations hébraïques (ראשי תיבות).
-# Une ligne par abréviation :  abréviation = développement en hébreu
-# Plusieurs sens possibles : les séparer par « / » (l'appli les propose tous, sans en deviner un).
-# Les lignes vides et celles qui commencent par # sont ignorées.
+# Lexique de Micra (Torah) : abréviations hébraïques et araméennes (ראשי תיבות).
+# Une ligne par abréviation :  abréviation = développement :: sens français
+# Le « :: sens français » est facultatif. S'il est présent, il est affiché entre guillemets et PRIME sur toute traduction automatique.
+# Exemple :  ס"ל = סבירא ליה :: selon lui
+# Plusieurs sens possibles : les séparer par « / » AVEC espaces, chacun pouvant avoir son « :: sens français ».
+# Exemple :  א"ר = אמר רבי :: dit Rabbi / אמר רב :: dit Rav
+# Les lignes vides et celles qui commencent par # sont ignorées. Éviter « / » à l'intérieur d'un sens.
 # Un préfixe ו, ב, ה, ל, כ, מ ou ש collé à l'abréviation est géré tout seul.
-# Ce fichier COMPLÈTE le lexique intégré à l'appli ; si une abréviation figure aux deux endroits, c'est ce fichier qui l'emporte.
-# Dans l'appli, un appui sur une abréviation affiche son développement et sa traduction ; le texte affiché n'est jamais modifié.
+# Ce fichier COMPLÈTE le lexique intégré à l'appli ; si une abréviation figure aux deux endroits, c'est ce fichier qui l'emporte
+# (si la ligne n'a pas de sens français pour un développement déjà connu de l'appli, le sens intégré est conservé).
+# Ordre d'affichage d'un sens : 1) sens français du lexique, 2) dictionnaire de Sefaria, 3) traduction automatique (« à vérifier »).
+# À n'utiliser que pour corriger : si l'affichage de l'appli est juste, ne rien saisir ici.
 
 # --- Reprises de l'ancienne appli TORA ---
 צ"ע = צריך עיון
