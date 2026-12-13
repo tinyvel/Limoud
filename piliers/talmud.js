@@ -54,8 +54,28 @@ let BMSEG=0,DC=null,BMC='',DYMODE=false; /* DYMODE : on étudie « en Daf Yomi �
 const SPLASH='<img src="img/talmud_cover.svg" width="600" height="800" alt="Talmud">';
 function showSplash(){
   scr('Version '+VERSION,'');gc('accueil');
-  $('#m').innerHTML='<button class="spl" onclick="go(showDaf)" aria-label="Entrer">'+SPLASH+'</button><div class="spt">Touchez l’image pour entrer</div><button class="spi" onclick="go(showBMs)">📌 Marque-pages</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
+  $('#m').innerHTML='<button class="spl" onclick="go(showDaf)" aria-label="Entrer">'+SPLASH+'</button><div class="spt">Touchez l’image pour entrer</div><button class="spi" onclick="go(tOrders)">📚 Talmud : les six ordres</button><button class="spi" onclick="go(showBMs)">📌 Marque-pages</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
 }
+/* ---------- Les six ordres (sedarim) et leurs traités (même logique que Micra > Houmach > livre) ---------- */
+const TRHE={'Berakhot':'ברכות','Shabbat':'שבת','Eruvin':'עירובין','Pesachim':'פסחים','Rosh Hashanah':'ראש השנה','Yoma':'יומא','Sukkah':'סוכה','Beitzah':'ביצה','Taanit':'תענית','Megillah':'מגילה','Moed Katan':'מועד קטן','Chagigah':'חגיגה','Yevamot':'יבמות','Ketubot':'כתובות','Nedarim':'נדרים','Nazir':'נזיר','Sotah':'סוטה','Gittin':'גיטין','Kiddushin':'קידושין','Bava Kamma':'בבא קמא','Bava Metzia':'בבא מציעא','Bava Batra':'בבא בתרא','Sanhedrin':'סנהדרין','Makkot':'מכות','Shevuot':'שבועות','Avodah Zarah':'עבודה זרה','Horayot':'הוריות','Zevachim':'זבחים','Menachot':'מנחות','Chullin':'חולין','Bekhorot':'בכורות','Arakhin':'ערכין','Temurah':'תמורה','Keritot':'כריתות','Meilah':'מעילה','Niddah':'נדה'};
+const ORDRES=[
+ ['Zéraïm','זְרָעִים','Semences','lois agricoles, bénédictions et dîmes',['Berakhot']],
+ ['Moed','מוֹעֵד','Temps fixés / Fêtes','chabbat, fêtes juives et jours de jeûne',['Shabbat','Eruvin','Pesachim','Rosh Hashanah','Yoma','Sukkah','Beitzah','Taanit','Megillah','Moed Katan','Chagigah']],
+ ['Nachim','נָשִׁים','Femmes','mariage, divorce, contrats matrimoniaux et vœux',['Yevamot','Ketubot','Nedarim','Nazir','Sotah','Gittin','Kiddushin']],
+ ['Nezikin','נְזִיקִין','Dommages','droit civil et pénal, responsabilité, tribunaux et éthique',['Bava Kamma','Bava Metzia','Bava Batra','Sanhedrin','Makkot','Shevuot','Avodah Zarah','Horayot']],
+ ['Kodashim','קָדָשִׁים','Choses saintes','culte du Temple, sacrifices et règles d’abattage rituel',['Zevachim','Menachot','Chullin','Bekhorot','Arakhin','Temurah','Keritot','Meilah']],
+ ['Tahorot','טָהֳרוֹת','Puretés','lois de pureté et d’impureté rituelle',['Niddah']]
+];
+function tOrders(){
+  scr('Talmud de Babylone','tordres');gc('ordres');
+  $('#m').innerHTML='<div style="margin-top:10px"></div>'+ORDRES.map((o,i)=>'<button class="spi pr" onclick="go(tOrder,'+i+')"><span class="pn"><span>'+esc(o[0])+'</span><span class="he">'+o[1]+'</span></span><small>'+esc(o[2])+' : '+esc(o[3])+'</small></button>').join('');
+}
+function tOrder(i){
+  const o=ORDRES[i];scr(o[0]+' · '+o[2],'torder');gc('ordre');
+  $('#m').innerHTML='<div style="margin-top:10px"></div>'+o[4].map(n=>{const x=TR[tIdx(n)];return '<button class="spi pr" onclick="tOpenTr(\''+n+'\')"><span class="pn"><span>'+esc(x[1])+'</span><span class="he">'+(TRHE[n]||'')+'</span></span><small>2a → '+x[2]+x[3]+'</small></button>'}).join('');
+}
+/* Ouvre le traité : reprend là où l'on en était s'il s'agit du traité en cours, sinon première page (2a) */
+function tOpenTr(n){DYMODE=false;if(CUR.t!=n)setCur(n,2,'a');BMSEG=0;BMC='';go(showDaf)}
 async function showDaf(){
   scr('Version '+VERSION,'daf');
   $('#m').innerHTML='<div id="bar"></div><div id="dafc"></div><div id="foot"></div>';

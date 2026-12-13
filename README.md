@@ -12,4 +12,5 @@ Appli d'étude (PWA) : socle commun + piliers (Talmud, Micra, Dirshu).
 
 - Notes (`core/notes.js`) : écran « Mes notes personnelles » (plus récentes d’abord, recherche, export et partage des notes cochées, origine Micra/Talmud/Dirshu dans le titre, confirmation de suppression, aperçu limité à 10 lignes)
 - Notes (`core/notes.js`) : écran « Mes notes personnelles » (plus récentes d’abord, recherche, export et partage des notes cochées, origine Micra/Talmud/Dirshu dans le titre, confirmation de suppression, aperçu limité à 10 lignes)
+- Talmud : accueil > « les six ordres » (`tOrders`, `ORDRES` dans `piliers/talmud.js`) > traités de l’ordre > page du traité
 - Références cliquables (`core/refs.js`) : livres bibliques (verset précisé grâce à la traduction anglaise de Sefaria quand elle le donne ; « שם י"ב » = même livre, chapitre 12) et passages du Talmud (traité + folio, ex. סנהדרין ס"ד), qui ne sont jamais lus comme des abréviations

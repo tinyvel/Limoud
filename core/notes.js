@@ -163,7 +163,8 @@ function exportNotes(){
 /* Partage des notes cochées (SMS, WhatsApp, e-mail… au choix de l'appareil) */
 async function shareNotes(){
   const sel=selNotes();if(!sel.length){toast('Cochez d’abord une ou plusieurs notes à partager');return}
-  const txt=notesText(sel);
+  const url=new URL('./',location.href).href;
+  const txt='Envoyé par l’application Limoud, votre assistant idéal pour l’étude de la Torah (gratuit, sans pub, sans compte)\n👉 '+url+'\n\n———\n\n'+notesText(sel);
   if(navigator.share){try{await navigator.share({title:'Mes notes – Limoud',text:txt});return}catch(e){if(e&&e.name=='AbortError')return}}
   try{await navigator.clipboard.writeText(txt);toast('Partage indisponible ici : texte copié, collez-le où vous voulez')}catch(e){toast('Partage impossible sur cet appareil')}
 }
