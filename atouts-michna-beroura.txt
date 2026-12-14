@@ -1,4 +1,6 @@
 - Le passage du jour (Choulhan Aroukh puis Michna Beroura), tiré de Sefaria
+- Navigation libre : six volumes, les 697 simanim, saut direct à un se’if, reprise là où l’on s’est arrêté
+- Sous chaque se’if du Choulhan Aroukh, les paragraphes de la Michna Beroura qui s’y rattachent
 - Retard ou « à jour » affiché dès l’accueil du module
 - « ✔ Lu » : un appui enregistre votre progression et ouvre le jour suivant
 - Calendrier mois par mois pour rattraper ou revoir un jour

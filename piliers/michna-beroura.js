@@ -1,17 +1,17 @@
 /* Limoud – pilier MICHNA BEROURA (identifiant interne : « michna-beroura » ; préfixes : mb… / MB_…).
-   Pour l'instant : le programme d'étude quotidien Dirshu (Daf HaYomi B'Halacha) ; la navigation libre (volume, siman, se'if) viendra ensuite.
+   Deux modes : le programme d'étude quotidien Dirshu (Daf HaYomi B'Halacha) et, depuis la v0.16, la navigation libre (volume → siman → se'if ; fonctions mbVolumes, mbVolume, mbFreeOpen… en fin de fichier).
    Calendrier : dirshu/dirshu_manifest.json + un fichier par année (dirshu_mishnah_berurah_XXXX.json).
    Chaque jour d'étude porte un numéro n continu d'une année à l'autre : la progression de l'utilisateur est son dernier n lu,
    ce qui permet aux retardataires de poursuivre leur cycle à cheval sur deux années. */
 const MB_DIR='dirshu/',MB_SA='Shulchan Arukh, Orach Chayim',MB_MB='Mishnah Berurah';
-const MB_TXT_SRC='<h3>Les textes</h3><p><b>Choulhan Aroukh, Orah ’Haïm</b> et <b>Michna Beroura</b> : <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a> (sefaria.org), selon les licences indiquées au bas de chaque page. Les paragraphes de la Michna Beroura affichés pour un jour sont ceux que Sefaria relie aux se’ifim du Choulhan Aroukh du programme.</p><h3>Calendrier</h3><p>Programme quotidien Dirshu (Daf HaYomi B’Halacha), calendrier de la diaspora : données de Hebcal établies d’après le luach Dirshu. Les vendredis et chabbatot (révision, « Chazarah ») ne comportent pas de nouveau passage.</p><h3>Traductions</h3><p>Anglais de Sefaria quand il existe ; français généré automatiquement à partir de l’anglais ou de l’hébreu, toujours signalé « à vérifier ».</p>';
-const MB_TXT_AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original.</p><p><b>Traductions automatiques</b> : elles peuvent comporter des erreurs ; elles sont signalées « à vérifier ».</p><p><b>Halakha</b> : l’étude quotidienne ne remplace ni un maître ni la consultation d’un rav pour une décision pratique.</p><p><b>Programme</b> : le découpage suit le calendrier Dirshu ; il peut différer de quelques lignes de la page de l’édition imprimée.</p>';
-const MB_OBJ_DEF='- Suivre l’étude quotidienne de la Michna Beroura selon le calendrier Dirshu\n- Retrouver à tout moment le passage du jour, ou celui où l’on en est resté\n- Permettre aux retardataires de poursuivre leur cycle, d’une année à l’autre\n- Enregistrer questions et réflexions personnelles\n- Rendre accessibles les textes par des traductions disponibles ou automatiques';
-const MB_ATO_DEF='- Le passage du jour (Choulhan Aroukh puis Michna Beroura), tiré de Sefaria\n- Retard / à jour affiché dès l’accueil du module\n- « ✔ Lu » : un appui enregistre votre progression et ouvre le jour suivant\n- Calendrier mois par mois pour rattraper ou revoir un jour\n- Notes personnelles sur chaque paragraphe, exportables avec les autres notes';
+const MB_TXT_SRC='<h3>Les textes</h3><p><b>Choulhan Aroukh, Orah ’Haïm</b> et <b>Michna Beroura</b> : <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a> (sefaria.org), selon les licences indiquées au bas de chaque page. Les paragraphes de la Michna Beroura affichés pour un jour sont ceux que Sefaria relie aux se’ifim du Choulhan Aroukh du programme.</p><h3>Navigation libre</h3><p>Les six volumes suivent la répartition classique de l’œuvre (indicative : elle peut varier de quelques simanim selon l’édition). Dans chaque siman, les paragraphes de la Michna Beroura sont placés sous le se’if du Choulhan Aroukh auquel Sefaria les relie ; ceux qu’elle ne rattache à aucun se’if figurent en fin de siman.</p><h3>Calendrier</h3><p>Programme quotidien Dirshu (Daf HaYomi B’Halacha), calendrier de la diaspora : données de Hebcal établies d’après le luach Dirshu. Les vendredis et chabbatot (révision, « Chazarah ») ne comportent pas de nouveau passage.</p><h3>Traductions</h3><p>Anglais de Sefaria quand il existe ; français généré automatiquement à partir de l’anglais ou de l’hébreu, toujours signalé « à vérifier ».</p>';
+const MB_TXT_AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original.</p><p><b>Traductions automatiques</b> : elles peuvent comporter des erreurs ; elles sont signalées « à vérifier ».</p><p><b>Halakha</b> : l’étude quotidienne ne remplace ni un maître ni la consultation d’un rav pour une décision pratique.</p><p><b>Navigation libre</b> : le rattachement des paragraphes de la Michna Beroura aux se’ifim est celui de Sefaria ; il peut être imparfait.</p><p><b>Programme</b> : le découpage suit le calendrier Dirshu ; il peut différer de quelques lignes de la page de l’édition imprimée.</p>';
+const MB_OBJ_DEF='- Suivre l’étude quotidienne de la Michna Beroura selon le calendrier Dirshu\n- Parcourir librement l’œuvre : volume, siman, se’if\n- Retrouver à tout moment le passage du jour, ou celui où l’on en est resté\n- Permettre aux retardataires de poursuivre leur cycle, d’une année à l’autre\n- Enregistrer questions et réflexions personnelles\n- Rendre accessibles les textes par des traductions disponibles ou automatiques';
+const MB_ATO_DEF='- Le passage du jour (Choulhan Aroukh puis Michna Beroura), tiré de Sefaria\n- Navigation libre : six volumes, les 697 simanim, saut direct à un se’if, reprise là où l’on s’est arrêté\n- Retard / à jour affiché dès l’accueil du module\n- « ✔ Lu » : un appui enregistre votre progression et ouvre le jour suivant\n- Calendrier mois par mois pour rattraper ou revoir un jour\n- Notes personnelles sur chaque paragraphe, exportables avec les autres notes';
 const MB_RE_SA=/^Shulchan Arukh, Orach Chayim (\d+):(\d+)$/,MB_RE_MB=/^Mishnah Berurah (\d+):(\d+)$/;
 const mbLbl=id=>{let m=id.match(MB_RE_MB);if(m)return 'Michna Beroura '+m[1]+':'+m[2];m=id.match(MB_RE_SA);return m?'Choulhan Aroukh, Orah ’Haïm '+m[1]+':'+m[2]:id};
 PILS['michna-beroura']={
-  id:'michna-beroura',name:'Michna Beroura',title:'MICHNA BEROURA',tag:'Programme Dirshu · étude quotidienne',cover:'img/michna-beroura_cover.svg',
+  id:'michna-beroura',name:'Michna Beroura',title:'MICHNA BEROURA',tag:'Étude libre · programme Dirshu',cover:'img/michna-beroura_cover.svg',
   frn:{},catDef:'',defSel:[],seed:[],
   comFile:'commentateurs-michna-beroura.txt',lexFile:'lexique-michna-beroura.txt',objFile:'objectifs-michna-beroura.txt',atoFile:'atouts-michna-beroura.txt',
   src:MB_TXT_SRC,avt:MB_TXT_AVT,objDef:MB_OBJ_DEF,atoDef:MB_ATO_DEF,
@@ -90,7 +90,7 @@ function mbEntrySub(){
 function showMbEntry(){
   scr('Version '+VERSION,'');gc('michna-beroura');
   $('#m').innerHTML='<button class="spl" onclick="go(mbOpenNext)" aria-label="Entrer"><img src="img/michna-beroura_cover.svg" width="600" height="800" alt="Michna Beroura"></button><div class="spt">Touchez l’image pour entrer</div><div class="spt" id="dwk">'+esc(mbEntrySub())+'</div>'
-    +'<button class="spi" onclick="go(mbOpenToday)">📖 Passage du jour</button><button class="spi" onclick="go(mbCalendar)">📅 Calendrier</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
+    +'<button class="spi" onclick="go(mbOpenToday)">📖 Passage du jour</button><button class="spi" onclick="go(mbVolumes)">📚 Navigation libre</button><button class="spi" onclick="go(mbCalendar)">📅 Calendrier</button><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
   mbLoad().then(()=>{const w=$('#dwk');if(w&&SCREEN==='')w.textContent=mbEntrySub()});
 }
 /* ---------- Lecture ---------- */
@@ -116,6 +116,7 @@ function mbStep(d){
   const i=MB_DAYS.indexOf(MB_S.e),e=MB_DAYS[i+d];if(!e)return;MB_S.e=e;mbDraw();
 }
 function mbBar(){
+  if(MB_S.free)return mbFreeBar();
   const e=MB_S.e;if(!e)return '';
   const L=mbLast(),read=L&&e.n<=L.n,i=MB_DAYS.indexOf(e),td=mbTodayE();
   const sub=mbFrDate(e.date,{weekday:'long',day:'numeric',month:'long'})+' · '+esc(e.hebreu)+' · Daf '+e.daf+e.cote+(td.exact&&td.e===e?' · aujourd’hui':'');
@@ -156,7 +157,20 @@ async function mbPassage(e){
   }
   return mbPC[e.n]=P;
 }
+/* Une carte de paragraphe (texte hébreu, ✒️ note, voyelles, traduction à la demande) ; extra = classe CSS facultative */
+function mbMakeCard(){
+  const s=store();let N=0;
+  return (o,extra)=>{
+    N++;const n=N;MB_S.ids[n]=o.id;const nk='n:'+o.id;
+    TRD['g'+n]=[{he:o.he,en:o.en}];
+    const c=document.createElement('div');c.className='v'+(extra?' '+extra:'');c.id='s'+n;c.dataset.id=o.id;
+    c.innerHTML='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">'+esc(o.lab)+'</b></span><span><button class="'+(s[nk]?'on':'')+'" data-nk="'+esc(nk)+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>'
+      +'<div class="blk he">'+clean(o.he)+'</div><div class="tr" id="tr-g'+n+'"></div>';
+    return c;
+  };
+}
 async function mbDraw(){
+  if(MB_S.free)return mbFreeDraw();
   const tok=++MB_TOK,box=$('#dafc');if(!box)return;
   if($('#bar'))$('#bar').innerHTML=mbBar();
   const e=MB_S.e;if(!e){box.innerHTML='<div id="msg">Aucun passage.</div>';return}
@@ -166,15 +180,7 @@ async function mbDraw(){
   let P;
   try{P=await mbPassage(e)}catch(x){if(tok!=MB_TOK)return;box.innerHTML='<div id="msg">Texte indisponible (connexion ?).<br><button class="spi" onclick="mbDraw()">Réessayer</button></div>';return}
   if(tok!=MB_TOK)return;
-  const s=store(),frag=document.createDocumentFragment();let N=0;
-  const card=o=>{
-    N++;const n=N;MB_S.ids[n]=o.id;const nk='n:'+o.id;
-    TRD['g'+n]=[{he:o.he,en:o.en}];
-    const c=document.createElement('div');c.className='v';c.id='s'+n;c.dataset.id=o.id;
-    c.innerHTML='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">'+esc(o.lab)+'</b></span><span><button class="'+(s[nk]?'on':'')+'" data-nk="'+esc(nk)+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>'
-      +'<div class="blk he">'+clean(o.he)+'</div><div class="tr" id="tr-g'+n+'"></div>';
-    return c;
-  };
+  const frag=document.createDocumentFragment(),card=mbMakeCard();
   const sec=t=>{const d=document.createElement('div');d.className='dsec';d.textContent=t;return d};
   P.parts.forEach(p=>{
     frag.append(sec('Choulhan Aroukh, Orah ’Haïm — siman '+p.s));p.sa.forEach(o=>frag.append(card(o)));
@@ -227,4 +233,135 @@ function mbCalList(){
     const rd=L&&e.n<=L.n,isT=td.exact&&td.e===e;
     return '<button class="spi dr'+(rd?' rd':'')+(isT?' td':'')+'" onclick="go(mbOpenN,'+e.n+')"><span>'+esc(mbFrDate(e.date,{weekday:'short',day:'numeric'}))+' <small>'+esc(e.hebreu)+'</small></span><span>'+(rd?'✔ ':'')+esc(e.ref)+'</span></button>';
   }).join('');
+}
+
+/* ---------- Navigation libre : volume → siman → se'if (v0.16) ---------- */
+const MB_MAXS=697;
+/* Répartition classique en six volumes (indicative : elle peut varier de quelques simanim selon l'édition) */
+const MB_VOLS=[
+  {n:1,a:1,b:127,he:'חלק א',th:'Lever du matin, tsitsit, tefilin, bénédictions du matin, Chema, Amida'},
+  {n:2,a:128,b:241,he:'חלק ב',th:'Birkat cohanim, lecture de la Torah, fin de l’office, synagogue, repas, Min’ha, Arvit'},
+  {n:3,a:242,b:344,he:'חלק ג',th:'Chabbat'},
+  {n:4,a:345,b:428,he:'חלק ד',th:'Érouvin, déplacements, Roch Hodech'},
+  {n:5,a:429,b:529,he:'חלק ה',th:'Pessah, Omer, Chavouot, Yom Tov'},
+  {n:6,a:530,b:697,he:'חלק ו',th:'Hol Hamoed, Tich’a BeAv, jeûnes, Roch Hachana, Kippour, Soukkot, Hanouka, Pourim'}
+];
+const mbVolOf=s=>MB_VOLS.find(v=>s>=v.a&&s<=v.b)||MB_VOLS[0];
+function heNum(n){
+  n=+n;if(!(n>0))return '';
+  let s='';while(n>=400){s+='ת';n-=400}
+  [[300,'ש'],[200,'ר'],[100,'ק']].forEach(([v,l])=>{if(n>=v){s+=l;n-=v}});
+  if(n==15){s+='טו';n=0}else if(n==16){s+='טז';n=0}
+  [[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']].forEach(([v,l])=>{if(n>=v){s+=l;n-=v}});
+  return s.length==1?s+'׳':s.slice(0,-1)+'״'+s.slice(-1);
+}
+/* Écran 1 : les six volumes (+ accès direct à un siman) */
+function mbVolumes(){
+  scr('Navigation libre','mbvol');gc('michna-beroura-libre');
+  const fr=jget(KP('free'),null);
+  $('#m').innerHTML=(fr&&fr.s?'<button class="spi" onclick="go(mbFreeOpen,'+(+fr.s)+')">↩ Reprendre : siman '+(+fr.s)+'</button>':'')
+    +'<div class="mbgo"><input id="mbgi" type="number" inputmode="numeric" min="1" max="'+MB_MAXS+'" placeholder="Aller au siman (1–'+MB_MAXS+')" onkeydown="if(event.key==\'Enter\')mbGoInput()"><button class="spi" onclick="mbGoInput()">Aller</button></div>'
+    +MB_VOLS.map(v=>'<button class="spi pr" onclick="go(mbVolume,'+v.n+')"><span class="pn"><b>Volume '+v.n+'</b><span class="blk">'+v.he+'</span></span><small>Simanim '+v.a+'–'+v.b+' · '+esc(v.th)+'</small></button>').join('')
+    +'<div class="trl" style="text-align:center;margin:12px 0">Répartition classique en six volumes ; elle peut différer de quelques simanim selon l’édition.</div>';
+}
+function mbGoInput(){
+  const v=parseInt(($('#mbgi')||{}).value,10);
+  if(!(v>=1&&v<=MB_MAXS)){toast('Indiquez un siman entre 1 et '+MB_MAXS);return}
+  go(mbFreeOpen,v);
+}
+/* Écran 2 : les simanim d'un volume */
+function mbVolume(n){
+  const v=MB_VOLS.find(x=>x.n===+n)||MB_VOLS[0],fr=jget(KP('free'),null),cur=fr&&fr.s,b=[];
+  scr('Volume '+v.n+' · simanim '+v.a+'–'+v.b,'mbvs');gc('michna-beroura-libre');
+  for(let s=v.a;s<=v.b;s++)b.push('<button'+(s===cur?' class="on"':'')+' onclick="go(mbFreeOpen,'+s+')"><b>'+s+'</b><small class="blk">'+heNum(s)+'</small></button>');
+  $('#m').innerHTML='<div class="trl" style="text-align:center;margin:10px 0"><span class="blk" style="font-size:1.1rem">'+v.he+'</span> · '+esc(v.th)+'</div><div class="mbg">'+b.join('')+'</div>';
+}
+/* Écran 3 : un siman (se'ifim du Choulhan Aroukh, chacun suivi des paragraphes de la Michna Beroura qui s'y rattachent) */
+function mbFreeOpen(s){
+  s=Math.max(1,Math.min(MB_MAXS,parseInt(s,10)||1));
+  MB_S={e:null,free:{s,sc:0},ids:[],last:mbLast()};
+  mbShell();CURF=mbReturn;gc('etude-libre-michna-beroura');mbDraw();
+}
+function mbFreeStep(d){
+  const f=MB_S.free;if(!f)return;const s=f.s+d;if(s<1||s>MB_MAXS)return;
+  MB_S.free={s,sc:0};mbDraw();
+}
+function mbFreeBar(){
+  const f=MB_S.free;if(!f)return '';const s=f.s,v=mbVolOf(s);
+  return '<div class="br" id="prow"><button class="nv" onclick="mbFreeStep(-1)" aria-label="Siman précédent"'+(s<=1?' disabled':'')+'>◀</button><button id="ref" onclick="go(mbVolume,'+v.n+')">Siman '+s+' · '+heNum(s)+'</button><button class="nv" onclick="mbFreeStep(1)" aria-label="Siman suivant"'+(s>=MB_MAXS?' disabled':'')+'>▶</button></div>'
+   +'<div class="dsub">Volume '+v.n+' · '+v.he+(f.sc?' · '+f.sc+' se’if'+(f.sc>1?'im':''):'')+'</div>'
+   +'<div class="br" id="trow"><button onclick="go(mbVolumes)" aria-label="Volumes">📚</button><button id="cmb" onclick="mbSeifPick()"'+(f.sc?'':' disabled')+'>Se’if ▾</button><button onclick="go(showNotes)" aria-label="Mes notes">📝</button><button onclick="go(showInfos)" aria-label="Infos">ℹ️</button>'
+   +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button>'
+   +'<button class="zb" onclick="zoomToggle()" aria-label="Taille du texte"><img src="img/zoom.png" width="26" height="26" alt=""></button></div>';
+}
+/* Texte d'un siman : Choulhan Aroukh (se'ifim) + Michna Beroura (paragraphes), rattachés grâce aux liens de Sefaria */
+const mbFC={};
+function mbSiman(s){return mbFC[s]||(mbFC[s]=mbSimanLoad(s).catch(x=>{delete mbFC[s];throw x}))}
+async function mbSimanLoad(s){
+  const [sa,mbT,L]=await Promise.all([dget(MB_SA+' '+s),dget(MB_MB+' '+s).catch(()=>null),mbLinks(MB_SA+' '+s).catch(()=>null)]);
+  const len=Math.max(sa.he.length,sa.en.length);
+  if(!len)throw new Error('siman vide');
+  const P={s,lic:'',hlic:'',ses:[],extra:[],mbErr:!mbT,mbNone:false};
+  if(sa.v)P.lic='Anglais : '+sa.v+(sa.lic?' ('+sa.lic+')':'');
+  if(sa.hv)P.hlic='Texte : '+sa.hv+(sa.hlic?' ('+sa.hlic+')':'');
+  if(mbT&&!P.hlic&&mbT.hv)P.hlic='Texte : '+mbT.hv+(mbT.hlic?' ('+mbT.hlic+')':'');
+  const mbN=mbT?Math.max(mbT.he.length,mbT.en.length):0,map={};
+  (Array.isArray(L)?L:[]).forEach(l=>{
+    const m=String(l.ref||'').match(/^Mishnah Berurah (\d+):(\d+)(?:-(\d+))?$/),a=String(l.anchorRef||'').match(/^Shulchan Arukh, Orach Chayim (\d+):(\d+)/);
+    if(!m||!a||+m[1]!=s||+a[1]!=s)return;
+    const k=+a[2],lo=+m[2],hi=+(m[3]||m[2]),st=map[k]||(map[k]=new Set());
+    for(let q=lo;q<=hi&&q<=mbN;q++)st.add(q);
+  });
+  const mbItem=q=>({id:MB_MB+' '+s+':'+q,lab:s+':'+q,he:mbFlat(mbT.he[q-1]),en:mbFlat(mbT.en[q-1])});
+  const has=o=>(o.he+o.en).trim().length>0,used=new Set();
+  for(let k=1;k<=len;k++){
+    const qs=[...(map[k]||[])].sort((x,y)=>x-y).filter(q=>!used.has(q));qs.forEach(q=>used.add(q));
+    P.ses.push({k,sa:{id:MB_SA+' '+s+':'+k,lab:s+':'+k,he:mbFlat(sa.he[k-1]),en:mbFlat(sa.en[k-1])},mb:qs.map(mbItem).filter(has)});
+  }
+  /* Paragraphes que Sefaria ne rattache à aucun se'if : jamais perdus, placés en fin de siman */
+  for(let q=1;q<=mbN;q++)if(!used.has(q)){const o=mbItem(q);if(has(o))P.extra.push(o)}
+  P.mbNone=!!mbT&&!P.ses.some(z=>z.mb.length)&&!P.extra.length;
+  return P;
+}
+async function mbFreeDraw(){
+  const tok=++MB_TOK,box=$('#dafc'),f=MB_S.free;if(!box||!f)return;
+  const s=f.s;
+  if($('#bar'))$('#bar').innerHTML=mbFreeBar();
+  jset(KP('free'),{s});
+  box.innerHTML='<div id="msg">Chargement du siman '+s+'…</div>';
+  TRD={};OPEN={};CN={};MB_S.ids=[];
+  let P;
+  try{P=await mbSiman(s)}catch(x){if(tok!=MB_TOK)return;box.innerHTML='<div id="msg">Siman '+s+' indisponible (connexion ?).<br><button class="spi" onclick="mbDraw()">Réessayer</button></div>';return}
+  if(tok!=MB_TOK)return;
+  f.sc=P.ses.length;if($('#bar'))$('#bar').innerHTML=mbFreeBar();
+  const frag=document.createDocumentFragment(),card=mbMakeCard();
+  const sec=(t,id)=>{const d=document.createElement('div');d.className='dsec';d.textContent=t;if(id)d.id=id;return d};
+  P.ses.forEach(z=>{
+    const w=document.createElement('div');w.className='mbse';w.id='mbse-'+z.k;
+    w.append(sec('Se’if '+z.k+' · '+heNum(z.k)));w.append(card(z.sa));
+    z.mb.forEach(o=>w.append(card(o,'mbm')));
+    frag.append(w);
+  });
+  if(P.extra.length){frag.append(sec('Michna Beroura — autres paragraphes du siman '+s));P.extra.forEach(o=>frag.append(card(o,'mbm')))}
+  if(P.mbErr||P.mbNone){const m=document.createElement('div');m.className='trl';m.style.textAlign='center';m.textContent=P.mbErr?'Michna Beroura indisponible pour le moment (connexion ?).':'Aucun paragraphe de la Michna Beroura n’est disponible dans Sefaria pour ce siman.';frag.append(m)}
+  await LEXRDY;if(tok!=MB_TOK)return;
+  box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
+  const end=document.createElement('div');end.id='dend';
+  end.innerHTML=(s>1?'<button class="spi" onclick="mbFreeStep(-1)">◀ Siman '+(s-1)+'</button>':'')+(s<MB_MAXS?'<button class="spi" onclick="mbFreeStep(1)">Siman '+(s+1)+' ▶</button>':'');
+  box.append(end);
+  $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc([P.lic,P.hlic].filter(Boolean).join(' · '))+'<br>Le texte est reproduit tel quel, sans suppression de signes. Les paragraphes de la Michna Beroura sont placés sous le se’if du Choulhan Aroukh auquel Sefaria les relie.';
+  window.scrollTo(0,0);
+}
+/* Sélecteur de se'if : saut direct dans le siman affiché */
+function mbSeifPick(){
+  const f=MB_S.free;if(!f||!f.sc)return;
+  $('#mbsdt').textContent='Siman '+f.s+' · aller au se’if';
+  $('#mbsdb').innerHTML=Array.from({length:f.sc},(_,i)=>'<button onclick="mbSeifGo('+(i+1)+')"><b>'+(i+1)+'</b><small class="blk">'+heNum(i+1)+'</small></button>').join('');
+  $('#mbsd').style.display='flex';
+}
+function mbSeifGo(k){
+  $('#mbsd').style.display='none';
+  const e=$('#mbse-'+k);if(!e)return;
+  const b=$('#bar');e.style.scrollMarginTop=((b?b.offsetHeight:140)+6)+'px';
+  e.scrollIntoView({behavior:'smooth',block:'start'});
 }

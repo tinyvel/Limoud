@@ -240,6 +240,23 @@ button.zb img{display:block;width:26px;height:26px}
 .spi.pr{padding:12px 14px}
 .spi.pr .pn{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:6px 22px}
 .spi.pr small{display:block;margin-top:6px;color:var(--mu);font-size:.78rem}
+
+/* v0.16 : Michna Beroura, navigation libre (volume → siman → se'if) */
+.mbgo{display:flex;gap:8px;margin:10px 0;align-items:stretch}
+.mbgo input{flex:1;min-width:0;font-size:1rem;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+.mbgo .spi{margin:0}
+.mbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0}
+.mbg button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 2px;text-align:center;font-size:1rem}
+.mbg button b{display:block;color:var(--ac)}
+.mbg button small{display:block;color:var(--mu);font-size:.8rem;direction:rtl}
+.mbg button.on{border:2px solid var(--ac)}
+.v.mbm{margin-inline-start:14px;border-inline-start:3px solid var(--ac)}
+.mbse{scroll-margin-top:150px}
+#mbsd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#mbsd>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:80vh;display:flex;flex-direction:column}
+#mbsd h2{font-size:1rem;margin:0 0 6px;color:var(--ac)}
+#mbsdb{overflow-y:auto;flex:1;min-height:0;margin:4px 0}
+#mbsd>div>button.del{display:block;width:100%;margin-top:8px;text-align:start;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:11px 12px;font-size:.95rem}
 </style>
 <script data-goatcounter="https://limoud.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
 </head><body>
@@ -272,23 +289,24 @@ button.zb img{display:block;width:26px;height:26px}
 <div id="zm"><button onclick="zoomStep(-10)" aria-label="Plus petit">A−</button><input type="range" id="zs3" min="70" max="220" step="5" oninput="zset(this.value,2)" aria-label="Taille du texte"><button onclick="zoomStep(10)" aria-label="Plus grand">A+</button><span id="zv3"></span><button onclick="zset(100,2)">100 %</button><button onclick="zoomClose()" aria-label="Fermer">✕</button></div>
 <div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
 <div id="ndd"><div><h2 id="nddt"></h2><div id="nddb">Supprimer cette note ?</div><button onclick="delNoteDo(true)">🗑 Supprimer la note</button><button class="del" onclick="delNoteDo(false)">Annuler</button></div></div>
+<div id="mbsd"><div><h2 id="mbsdt"></h2><div id="mbsdb" class="mbg"></div><button class="del" onclick="$('#mbsd').style.display='none'">Fermer</button></div></div>
 <div id="toast"></div>
-<script>const VERSION='0.15.2 bêta';</script>
-<script src="core/base.js?v=0.15.2"></script>
-<script src="core/nav.js?v=0.15.2"></script>
-<script src="core/commentators.js?v=0.15.2"></script>
-<script src="core/abbr.js?v=0.15.2"></script>
-<script src="core/refs.js?v=0.15.2"></script>
-<script src="core/laazim.js?v=0.15.2"></script>
-<script src="core/translate.js?v=0.15.2"></script>
-<script src="core/voc.js?v=0.15.2"></script>
-<script src="core/notes.js?v=0.15.2"></script>
-<script src="core/storage.js?v=0.15.2"></script>
-<script src="core/settings.js?v=0.15.2"></script>
-<script src="core/update.js?v=0.15.2"></script>
-<script src="core/pillars.js?v=0.15.2"></script>
-<script src="piliers/talmud.js?v=0.15.2"></script>
-<script src="piliers/micra.js?v=0.15.2"></script>
-<script src="piliers/michna-beroura.js?v=0.15.2"></script>
-<script src="boot.js?v=0.15.2"></script>
+<script>const VERSION='0.16 bêta';</script>
+<script src="core/base.js?v=0.16"></script>
+<script src="core/nav.js?v=0.16"></script>
+<script src="core/commentators.js?v=0.16"></script>
+<script src="core/abbr.js?v=0.16"></script>
+<script src="core/refs.js?v=0.16"></script>
+<script src="core/laazim.js?v=0.16"></script>
+<script src="core/translate.js?v=0.16"></script>
+<script src="core/voc.js?v=0.16"></script>
+<script src="core/notes.js?v=0.16"></script>
+<script src="core/storage.js?v=0.16"></script>
+<script src="core/settings.js?v=0.16"></script>
+<script src="core/update.js?v=0.16"></script>
+<script src="core/pillars.js?v=0.16"></script>
+<script src="piliers/talmud.js?v=0.16"></script>
+<script src="piliers/micra.js?v=0.16"></script>
+<script src="piliers/michna-beroura.js?v=0.16"></script>
+<script src="boot.js?v=0.16"></script>
 </body></html>

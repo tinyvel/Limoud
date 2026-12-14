@@ -12,18 +12,18 @@
 # À n'utiliser que pour corriger : si l'affichage de l'appli est juste, ne rien saisir ici.
 
 # --- Reprises de l'ancienne appli TORA ---
-צ"ע = צריך עיון :: nécessite approfondissement
-עי"ש = עיין שם :: voir là-bas
-עיי"ש = עיין שם :: voir là-bas
+צ"ע = צריך עיון
+עי"ש = עיין שם
+עיי"ש = עיין שם
 ע"ש = עיין שם
 עי' = עיין
-ע"ע = עיין עוד :: voir aussi
-כו' = כולי :: etc...
-וכו' = וכולי :: et suivant
+ע"ע = עיין עוד
+כו' = כולי
+וכו' = וכולי
 כד' = כדומה
 וגו' = וגומר
-ז"ל = זכרונו לברכה :: que son souvenir soit source de bénédictions / זה לשונו :: c'est son expression
-ע"כ = עד כאן :: jusque là
+ז"ל = זכרונו לברכה
+ע"כ = עד כאן
 עכ"ל = עד כאן לשונו
 א"כ = אם כן
 ה"נ = הכי נמי
