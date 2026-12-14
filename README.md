@@ -16,7 +16,11 @@ Appli d'étude (PWA) : socle commun + trois piliers.
 - Avant la v1.00, aucune compatibilité n'est garantie : notes et marque-pages peuvent être perdus d'une version à l'autre.
 - Reste à harmoniser plus tard (non fait en v0.15) : les identifiants HTML/CSS (`#tsel`, `#dend`, `.dsub`…), et les noms de fonctions du Talmud sans préfixe (`bar`, `step`, `showDaf`…).
 
-- `index.html` : coquille + numéro de version (`VERSION`, à changer à chaque mise à jour)
+## Règles de maintenance
+- **Style** : il est dans le bloc `<style>` de `index.html` (plus de fichier `css/limoud.css` : GitHub Pages servait une copie vide du fichier séparé en v0.15). Une seule source, pas de double.
+- **Nouvelle version** : changer `VERSION` ET le `?v=…` des balises `<script>` de `index.html` (même numéro), pour que les téléphones ne gardent pas d'anciens fichiers en mémoire.
+
+- `index.html` (structure, **style**, chargement des scripts) : coquille + numéro de version (`VERSION`, à changer à chaque mise à jour)
 - `core/` : socle commun (notes, stockage, traduction, vocalisation, la'azim, abréviations, références bibliques cliquables (`refs.js`), commentateurs, réglages, choix du pilier)
 - `piliers/talmud.js`, `piliers/micra.js`, `piliers/michna-beroura.js` : tout ce qui est propre à chaque pilier
 - `boot.js` : démarrage
