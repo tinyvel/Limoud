@@ -19,6 +19,7 @@ Appli d'étude (PWA) : socle commun + trois piliers.
 ## Règles de maintenance
 - **Style** : il est dans le bloc `<style>` de `index.html` (plus de fichier `css/limoud.css` : GitHub Pages servait une copie vide du fichier séparé en v0.15). Une seule source, pas de double.
 - **Nouvelle version** : changer `VERSION` ET le `?v=…` des balises `<script>` de `index.html` (même numéro), pour que les téléphones ne gardent pas d'anciens fichiers en mémoire.
+- **Diagnostic** : un petit script au début de `index.html` n'affiche rien en temps normal ; si l'accueil reste vide, il montre à l'écran l'erreur ou le fichier qui ne charge pas (à conserver).
 
 - `index.html` (structure, **style**, chargement des scripts) : coquille + numéro de version (`VERSION`, à changer à chaque mise à jour)
 - `core/` : socle commun (notes, stockage, traduction, vocalisation, la'azim, abréviations, références bibliques cliquables (`refs.js`), commentateurs, réglages, choix du pilier)

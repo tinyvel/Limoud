@@ -9,6 +9,28 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cardo&display=swap" rel="stylesheet">
 <title>Limoud</title>
+<script>
+/* Diagnostic : n'affiche rien si tout va bien ; sinon montre à l'écran l'erreur ou le fichier qui ne charge pas */
+(function(){
+  var E=[];
+  function box(){var b=document.getElementById('dbg');if(!b){b=document.createElement('pre');b.id='dbg';b.style.cssText='white-space:pre-wrap;word-break:break-word;font:12px/1.4 monospace;background:#fff8e1;color:#000;border:2px solid #c80;margin:8px;padding:8px;display:block';(document.body||document.documentElement).appendChild(b)}return b}
+  function show(){var v='?';try{v=new Function('return VERSION')()}catch(e){}box().textContent='DIAGNOSTIC Limoud '+v+'\n'+navigator.userAgent+'\n\n'+E.join('\n')}
+  window.addEventListener('error',function(e){var t=e.target;
+    if(t&&t!==window&&(t.src||t.href)){if((t.src||t.href).indexOf(location.origin)!==0)return;E.push('CHARGEMENT ÉCHOUÉ : '+(t.src||t.href))}
+    else E.push('ERREUR : '+e.message+' ('+String(e.filename).split('/').pop()+':'+e.lineno+')');
+    show()},true);
+  window.addEventListener('unhandledrejection',function(e){E.push('PROMESSE REJETÉE : '+(e.reason&&e.reason.message||e.reason));show()});
+  setTimeout(function(){
+    var m=document.getElementById('m');if(m&&m.children.length)return;
+    E.push('— accueil vide après 4 s : contrôle des fichiers —');
+    var S=[].map.call(document.scripts,function(s){return s.getAttribute('src')}).filter(function(s){return s&&s.indexOf('//')!==0});
+    Promise.all(S.map(function(s){return fetch(s,{cache:'no-store'}).then(function(r){return r.text().then(function(t){return s+' → '+r.status+' '+(r.headers.get('content-type')||'?')+' '+t.length+' car. '+JSON.stringify(t.slice(0,24))})}).catch(function(err){return s+' → ÉCHEC '+err})})).then(function(L){
+      E.push.apply(E,L);
+      E.push('fonctions : '+['PILS','showHome','usePil','K'].map(function(n){try{return n+'='+new Function('return typeof '+n)()}catch(e){return n+'=?'}}).join(' '));
+      show()});
+  },4000);
+})();
+</script>
 <style>
 :root{--bg:#eef4fb;--card:#fff;--tx:#17202e;--mu:#5b6f8a;--ac:#1d5fa6;--bd:#c9d8ea;--hl:#bcdcff;--hp:#ffd966;--z:1}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1520;--card:#162233;--tx:#e8eff8;--mu:#8da3bd;--ac:#6db3ff;--bd:#29405c;--hl:#1f4f85;--hp:#8a6a12}}
@@ -251,22 +273,22 @@ button.zb img{display:block;width:26px;height:26px}
 <div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
 <div id="ndd"><div><h2 id="nddt"></h2><div id="nddb">Supprimer cette note ?</div><button onclick="delNoteDo(true)">🗑 Supprimer la note</button><button class="del" onclick="delNoteDo(false)">Annuler</button></div></div>
 <div id="toast"></div>
-<script>const VERSION='0.15.1 bêta';</script>
-<script src="core/base.js?v=0.15.1"></script>
-<script src="core/nav.js?v=0.15.1"></script>
-<script src="core/commentators.js?v=0.15.1"></script>
-<script src="core/abbr.js?v=0.15.1"></script>
-<script src="core/refs.js?v=0.15.1"></script>
-<script src="core/laazim.js?v=0.15.1"></script>
-<script src="core/translate.js?v=0.15.1"></script>
-<script src="core/voc.js?v=0.15.1"></script>
-<script src="core/notes.js?v=0.15.1"></script>
-<script src="core/storage.js?v=0.15.1"></script>
-<script src="core/settings.js?v=0.15.1"></script>
-<script src="core/update.js?v=0.15.1"></script>
-<script src="core/pillars.js?v=0.15.1"></script>
-<script src="piliers/talmud.js?v=0.15.1"></script>
-<script src="piliers/micra.js?v=0.15.1"></script>
-<script src="piliers/michna-beroura.js?v=0.15.1"></script>
-<script src="boot.js?v=0.15.1"></script>
+<script>const VERSION='0.15.2 bêta';</script>
+<script src="core/base.js?v=0.15.2"></script>
+<script src="core/nav.js?v=0.15.2"></script>
+<script src="core/commentators.js?v=0.15.2"></script>
+<script src="core/abbr.js?v=0.15.2"></script>
+<script src="core/refs.js?v=0.15.2"></script>
+<script src="core/laazim.js?v=0.15.2"></script>
+<script src="core/translate.js?v=0.15.2"></script>
+<script src="core/voc.js?v=0.15.2"></script>
+<script src="core/notes.js?v=0.15.2"></script>
+<script src="core/storage.js?v=0.15.2"></script>
+<script src="core/settings.js?v=0.15.2"></script>
+<script src="core/update.js?v=0.15.2"></script>
+<script src="core/pillars.js?v=0.15.2"></script>
+<script src="piliers/talmud.js?v=0.15.2"></script>
+<script src="piliers/micra.js?v=0.15.2"></script>
+<script src="piliers/michna-beroura.js?v=0.15.2"></script>
+<script src="boot.js?v=0.15.2"></script>
 </body></html>
