@@ -27,6 +27,7 @@ function wrapWords(el){
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
   ns.forEach(n=>{
     const t=n.nodeValue;if(!/\S/.test(t))return;
+    if(n.parentNode.closest&&n.parentNode.closest('.mbk'))return;
     const f=document.createDocumentFragment();
     t.split(/(\s+)/).forEach(x=>{if(!x)return;if(/^\s+$/.test(x))f.append(x);else{const sp=document.createElement('span');sp.className='w';sp.textContent=x;f.append(sp)}});
     n.replaceWith(f);
